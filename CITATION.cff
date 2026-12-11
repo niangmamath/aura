@@ -9,7 +9,7 @@ abstract: >
   mere gain stochasticity.
 authors:
   - family-names: "Niang"
-    given-names: "Mamath"
+    given-names: "Mamath Yacine"
 repository-code: "https://github.com/niangmamath/aura"
 version: "0.1.0"
 date-released: "2026-12-11"

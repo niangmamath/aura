@@ -140,7 +140,7 @@ def make_article(doc_path, data):
 
     aut = doc.add_paragraph()
     aut.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = aut.add_run("Anonymous Authors\nDecember 2026 - Preprint")
+    r = aut.add_run("Mamath Yacine NIANG\nDecember 2026 - Preprint")
     r.italic = True; r.font.size = Pt(10); r.font.name = "Calibri"
 
     # Abstract
@@ -276,7 +276,7 @@ def make_article(doc_path, data):
         "reducing D_t. The reduction of D_t damps the output, which lowers the "
         "controller signal, which in turn lowers g_t. This closed loop is "
         "self-stabilizing: under weak regularity assumptions it admits a bounded "
-        "fixed point where E[||D_t|| * g_t * rho(W)] stabilizes near 1, i.e. the "
+        "fixed point where E[||D_t||_op * g_t * ||W||_op] stabilizes near 1, i.e. the "
         "edge of chaos.")
     _add_para(doc, "Proposition 3 (Mean-field Lyapunov).", bold=True)
     _add_para(doc,
@@ -438,7 +438,7 @@ def make_article(doc_path, data):
             f"the random one (d = {w_re['d']:+.2f}, p = {w_re['p']:.4f}). This "
             "isolates the contribution of the entropy signal from mere stochasticity: "
             "it is the informativeness of the gain update, not its variability, that "
-            "drives the gain in Section 4.3.")
+            "drives the benefit observed in Section 4.3.")
     else:
         _add_para(doc, "(Phase 15bis in progress.)", italic=True)
 
