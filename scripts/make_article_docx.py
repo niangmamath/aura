@@ -453,12 +453,14 @@ def make_article(doc_path, data):
         _add_para(doc,
             "A further question is whether the benefit of Section 4.3 generalizes "
             "beyond the specific regime-switch task, or is an artifact of its "
-            "particular structure. We test three additional synthetic "
+            "particular structure. In addition to the original regime_switch task "
+            "(Sections 4.2-4.3), we test three further synthetic "
             "non-stationary series, each probing a different form of "
             "non-stationarity: regime_switch_3 (three consecutive frequency "
             "switches, discrete), chirp (continuous linear frequency drift), and "
             "lorenz_drift (Lorenz-63 with rho drifting from 24 to 32, chaotic "
-            "and non-stationary). Setup is identical to Section 4.3 "
+            "and non-stationary); four tasks in total. Setup is identical to "
+            "Section 4.3 "
             "(rho_init = 1.3, W trainable, n = 10 seeds per cell).")
         p16 = data["p16"]
         rows = []
@@ -611,8 +613,9 @@ def make_article(doc_path, data):
         "Theory in Biosciences 131, 205-213, 2012). Echo State Networks (Jaeger, "
         "GMD Technical Report 148, 2001) fix W at rho "
         "slightly below 1 and train only a linear readout, deliberately staying "
-        "contractive; AURAv2 differs by initialising above stability (rho ~= 1.1 "
-        "to 1.3) and training W end-to-end under BPTT, with gain control keeping "
+        "contractive; AURAv2 differs by sweeping rho_init in {0.9, 1.1, 1.3, 1.5} "
+        "(including values above 1) and training W end-to-end under BPTT, with "
+        "gain control keeping "
         "the effective product near 1. Four lines of work are directly adjacent.",
         bold=False)
 
@@ -682,11 +685,13 @@ def make_article(doc_path, data):
 
     _add_para(doc, "Our positioning.", bold=True)
     _add_para(doc,
-        "AURA sits at a specific intersection of these lines: trainable W under "
-        "BPTT; a single globally-scalar gain; a non-differentiable controller "
-        "whose signal is the model's own output volatility; and edge-of-chaos "
-        "(lambda_max ~ 0) as the explicit design target. We are not aware of a "
-        "prior paper combining these five choices. The absence of an informative "
+        "AURA sits at a specific intersection of these lines along five axes: "
+        "(i) trainable W under BPTT; (ii) a single globally-scalar gain; "
+        "(iii) a non-differentiable, detached controller; "
+        "(iv) a controller signal derived from the model's own output volatility; "
+        "and (v) edge-of-chaos (lambda_max ~ 0) as the explicit design target. "
+        "We are not aware of a prior paper combining these five choices. "
+        "The absence of an informative "
         "'random' baseline in most of the above work also motivates our causal "
         "ablation (Section 4.4), which to our knowledge is novel in this family.")
 
