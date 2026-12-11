@@ -263,8 +263,12 @@ def make_article(doc_path, data):
     _add_para(doc, "Proposition 1 (Jacobian decomposition).", bold=True)
     _add_para(doc,
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
-        "D_t = diag(1 - tanh^2(pre_t)) is the tanh derivative. The effective "
-        "spectral radius satisfies rho(J_t) <= ||D_t||_op * g_t * rho(W).")
+        "D_t = diag(1 - tanh^2(pre_t)) is the tanh derivative. Since D_t is "
+        "diagonal, its operator norm equals its largest entry, and submultiplicativity "
+        "yields ||J_t||_op <= ||D_t||_op * g_t * ||W||_op. The operator norm "
+        "governs the amplification of small perturbations one step at a time, "
+        "while the spectral radius of the long-run product controls the maximum "
+        "Lyapunov exponent (Proposition 3).")
     _add_para(doc, "Proposition 2 (Self-stabilizing feedback for entropy).", bold=True)
     _add_para(doc,
         "When the entropy controller is active, high output volatility raises g_t, "
@@ -329,7 +333,7 @@ def make_article(doc_path, data):
     _add_table(doc, ["Controller", "Seeds", "RMSE_100 (mean +/- std)", "Seeds with lambda>0"],
                rows, widths=[1.3, 0.8, 2.3, 1.6])
 
-    _add_para(doc, "Statistical tests (Welch, one-sided, fixed minus X on RMSE_100):",
+    _add_para(doc, "Table 2. Phase 10a Welch tests (one-sided, fixed minus X on RMSE_100).",
               bold=True)
     rows2 = [
         ["fixed vs hybrid",  f"{w_ah['delta']:+.3f}", f"{w_ah['d']:+.2f} (medium)", f"{w_ah['p']:.3f}"],
@@ -354,7 +358,7 @@ def make_article(doc_path, data):
         rhof_fixed = p11[(p11.controller == "fixed") & (p11.rho_init == rho)]["rho_final"].mean()
         rows3.append([f"{rho:.1f}", f"{w['delta']:+.3f}", f"{w['d']:+.2f}",
                       f"{w['p']:.3f}", f"{rhof_fixed:.2f}"])
-    _add_para(doc, "Table 2. Phase 11 - W trainable, n = 3 seeds per cell.", bold=True)
+    _add_para(doc, "Table 3. Phase 11 - W trainable, n = 3 seeds per cell.", bold=True)
     _add_table(doc, ["rho_init", "Delta RMSE_100 (f-e)", "Cohen d",
                      "p-value", "rho_final (fixed)"],
                rows3, widths=[0.9, 1.5, 1.0, 1.0, 1.4])
@@ -373,7 +377,7 @@ def make_article(doc_path, data):
         af = p12[p12.controller == "fixed"]["auto_rmse_h100"].to_numpy()
         ae = p12[p12.controller == "entropy"]["auto_rmse_h100"].to_numpy()
         w = _welch(af, ae)
-        _add_para(doc, "Table 3. Phase 12 - confirmation at n = 20 seeds, "
+        _add_para(doc, "Table 4. Phase 12 - confirmation at n = 20 seeds, "
                        "rho_init = 1.3, W trainable.", bold=True)
         _add_table(doc, ["Controller", "n", "RMSE_100", "Cohen d", "p-value"],
                    [["fixed", len(af), f"{af.mean():.3f} +/- {af.std(ddof=1):.3f}", "-", "-"],
@@ -413,14 +417,14 @@ def make_article(doc_path, data):
             rows.append([ctrl, len(sub),
                          f"{arr.mean():.3f} +/- {arr.std(ddof=1):.3f}",
                          f"{lam.mean():+.3f}"])
-        _add_para(doc, "Table 4. Phase 15bis - causal ablation, n = 20.", bold=True)
+        _add_para(doc, "Table 5. Phase 15bis - causal ablation, n = 20.", bold=True)
         _add_table(doc, ["Controller", "n", "RMSE_100", "lambda_max"], rows,
                    widths=[1.2, 0.5, 1.8, 1.0])
         af = p15b[p15b.controller == "fixed"]["auto_rmse_h100"].to_numpy()
         ae = p15b[p15b.controller == "entropy"]["auto_rmse_h100"].to_numpy()
         ar = p15b[p15b.controller == "random"]["auto_rmse_h100"].to_numpy()
         w_fe = _welch(af, ae); w_fr = _welch(af, ar); w_re = _welch(ar, ae)
-        _add_para(doc, "Pairwise Welch tests (one-sided, lower RMSE better):", bold=True)
+        _add_para(doc, "Table 6. Phase 15bis pairwise Welch tests (one-sided, lower RMSE is better).", bold=True)
         _add_table(doc, ["Comparison", "Delta", "Cohen d", "p-value"],
                    [["fixed - entropy", f"{w_fe['delta']:+.3f}", f"{w_fe['d']:+.2f}", f"{w_fe['p']:.4f}"],
                     ["fixed - random",  f"{w_fr['delta']:+.3f}", f"{w_fr['d']:+.2f}", f"{w_fr['p']:.4f}"],
@@ -460,7 +464,7 @@ def make_article(doc_path, data):
             w = _welch(af, ae)
             rows.append([task, f"{af.mean():.3f}", f"{ae.mean():.3f}",
                          f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.3f}"])
-        _add_para(doc, "Table 5. Phase 16 - entropy vs fixed, 4 non-stationary tasks, n = 10.", bold=True)
+        _add_para(doc, "Table 7. Phase 16 - entropy vs fixed, 4 non-stationary tasks, n = 10.", bold=True)
         _add_table(doc, ["Task", "fixed h100", "entropy h100", "Delta", "Cohen d", "p"],
                    rows, widths=[1.5, 1.1, 1.3, 0.8, 0.8, 0.8])
         _add_para(doc,
@@ -497,8 +501,8 @@ def make_article(doc_path, data):
             w = _welch(af, ae)
             rows.append([task, f"{af.mean():.3f}", f"{ae.mean():.3f}",
                          f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.4f}"])
-        _add_para(doc, "Table 6. Phase 17 - stationary training, n = 10. Note that signs "
-                       "reverse compared to Table 5: entropy is now worse.", bold=True)
+        _add_para(doc, "Table 8. Phase 17 - stationary training, n = 10. Note that signs "
+                       "reverse compared to Table 7: entropy is now worse.", bold=True)
         _add_table(doc, ["Task", "fixed h100", "entropy h100", "Delta", "Cohen d", "p"],
                    rows, widths=[1.7, 1.1, 1.3, 0.8, 0.8, 0.8])
         _add_para(doc,
@@ -531,7 +535,7 @@ def make_article(doc_path, data):
             f"{r['test_mse_mean']:.3e}",
             f"{r['auto_rmse_h100_mean']:.3f}",
         ])
-    _add_para(doc, "Table 7. Phase 10b - ETTh1 OT, window 96, horizon 96, "
+    _add_para(doc, "Table 9. Phase 10b - ETTh1 OT, window 96, horizon 96, "
                    "3 seeds.", bold=True)
     _add_table(doc, ["Model", "Controller", "Params", "MSE (1-step)", "RMSE_100"],
                rows4, widths=[1.1, 1.1, 0.9, 1.3, 1.2])
@@ -604,8 +608,9 @@ def make_article(doc_path, data):
 
     _add_para(doc, "Local homeostatic ESN regulation.", bold=True)
     _add_para(doc,
-        "Wergeter and colleagues (Local homeostatic regulation of the spectral "
-        "radius of echo-state networks, arXiv:2101.10665, 2021) introduce "
+        "Schubert and Gros (Local homeostatic regulation of the spectral "
+        "radius of echo-state networks, Frontiers in Computational Neuroscience "
+        "15, 2021; arXiv:2101.10665) introduce "
         "per-neuron local rules on biases b_i and gains a_i (flow control and "
         "variance control) that implicitly drive the ESN's spectral radius toward "
         "a target. Our setting differs on three axes: W is fully trainable (not a "
