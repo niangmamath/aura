@@ -146,19 +146,27 @@ def make_article(doc_path, data):
     # Abstract
     _add_heading(doc, "Abstract", level=2)
     _add_para(doc,
-        "We introduce AURAv2, a recurrent architecture with a non-differentiable "
-        "adaptive gain controller that regulates the spectral radius of its internal "
-        "dynamics. We show that an entropy controller, driven by the volatility of "
-        "the model's own output, maintains the recurrent state at the edge of chaos "
-        "(positive maximum Lyapunov exponent in 10 of 20 seeds) while a fixed-gain "
-        "baseline remains strictly contractive. On a regime-switching benchmark, the "
-        "entropy controller improves long-horizon forecasting RMSE by 38 percent "
-        "(p = 0.003, Cohen d = 0.87, n = 20 seeds). The effect size persists when "
-        "the recurrent weight matrix is trainable (d = 0.63 to 1.11 across initial "
-        "spectral radii). On the ETTh1 quasi-periodic benchmark, the architecture is "
-        "outperformed by simple RNN and GRU baselines, providing an honest scope "
-        "statement: controllable chaos helps on chaotic or switching regimes, not on "
-        "periodic ones.")
+        "We introduce AURAv2, a recurrent architecture with a non-differentiable, "
+        "detached adaptive gain controller driven by the volatility of the model's "
+        "own output. The controller maintains the recurrent state at the edge of "
+        "chaos (positive maximum Lyapunov exponent in 10 of 20 seeds) while a "
+        "fixed-gain baseline remains strictly contractive. On a regime-switching "
+        "benchmark with frozen recurrent weights, the entropy controller improves "
+        "long-horizon forecasting RMSE by 38 percent (p = 0.003, Cohen d = 0.87, "
+        "n = 20). The effect is reproduced with trainable W under BPTT (p = 0.024, "
+        "d = 0.62, n = 20). A causal ablation against a random-perturbation "
+        "controller of matched magnitude isolates the role of the signal: random "
+        "gain motion does not improve over fixed (p = 0.11) and is dominated by "
+        "entropy with d = 1.05 (p < 0.001). The benefit generalizes in direction "
+        "to four forms of synthetic non-stationarity (discrete, continuous and "
+        "chaotic-drifting regimes), reaching significance on two. A scope-isolation "
+        "experiment shows that non-stationarity in the training distribution is a "
+        "necessary condition: with stationary training, the controller is "
+        "significantly worse than fixed (d = -0.85 to -1.00). On four quasi-"
+        "periodic real-world benchmarks (ETTh1/h2, ETTm1, SILSO sunspots), the "
+        "architecture is outperformed by simple RNN and GRU baselines. We view "
+        "this as a well-scoped positive result with a causal mechanism and a "
+        "clearly demarcated domain of validity.")
 
     # 1. Introduction
     _add_heading(doc, "1. Introduction", level=2)
@@ -181,19 +189,34 @@ def make_article(doc_path, data):
         "cannot be absorbed by the gradient and can be studied in isolation.")
     _add_para(doc, "Our contributions are:")
     _add_para(doc,
-        "  - An architecture (AURAv2) with five pluggable, detached gain controllers.")
+        "  - An architecture (AURAv2) with pluggable detached gain controllers "
+        "(fixed, novelty, error, hybrid, entropy, uncertainty, ratio, random).")
     _add_para(doc,
-        "  - Statistical evidence (p = 0.003, Cohen d = 0.87, n = 20 seeds) that an "
-        "entropy-driven controller significantly outperforms a fixed-gain baseline on "
-        "long-horizon forecasting of a regime-switching signal.")
+        "  - Statistical evidence (p = 0.003, d = 0.87 with frozen W; p = 0.024, "
+        "d = 0.62 with trainable W, n = 20 seeds) that an entropy-driven controller "
+        "significantly outperforms a fixed-gain baseline on long-horizon forecasting "
+        "of a regime-switching signal.")
     _add_para(doc,
-        "  - A theoretical analysis linking controller signals to Lyapunov exponent "
-        "evolution via a positive feedback loop between output volatility and tanh "
-        "non-saturation.")
+        "  - A causal ablation against a magnitude-matched random-gain controller "
+        "(d = 1.05, p < 0.001) isolating the informativeness of the entropy signal "
+        "from mere stochastic regularization.")
     _add_para(doc,
-        "  - An explicit, honest scope statement: on the quasi-periodic ETTh1 "
-        "benchmark, AURAv2 is strictly worse than vanilla RNN and GRU. The method "
-        "helps on chaotic regimes, not on periodic ones.")
+        "  - A generalization study across four synthetic non-stationary benchmarks "
+        "(discrete and continuous frequency drift, chaotic parameter drift) showing "
+        "that the effect holds in direction on all four tasks.")
+    _add_para(doc,
+        "  - A scope-isolation experiment identifying training-time non-stationarity "
+        "as a necessary condition for the benefit; the controller is significantly "
+        "harmful when training is stationary.")
+    _add_para(doc,
+        "  - A theoretical analysis linking the controller to Lyapunov-exponent "
+        "evolution via a self-stabilizing feedback loop between output volatility "
+        "and tanh non-saturation.")
+    _add_para(doc,
+        "  - An explicit, honest scope statement: on four quasi-periodic real "
+        "benchmarks (ETTh1/h2, ETTm1, sunspots), AURAv2 is outperformed by vanilla "
+        "RNN and GRU. The method helps on non-stationary regimes seen in training, "
+        "not on periodic data.")
 
     # 2. Model
     _add_heading(doc, "2. The AURAv2 architecture", level=2)
@@ -213,16 +236,21 @@ def make_article(doc_path, data):
         "recurrent weight W is initialized orthogonal and rescaled to a target "
         "spectral radius rho. The slow trace m_t provides a low-pass memory channel.")
 
-    _add_para(doc, "Five controllers are compared:", bold=True)
+    _add_para(doc, "The pluggable controllers are:", bold=True)
     _add_para(doc, "  fixed       : g_t = g_0 (baseline).")
     _add_para(doc, "  novelty     : signal_t = |x_t - x_{t-1}| - ref.")
     _add_para(doc, "  error       : signal_t = |y_{t-1} - x_t| - ref.")
     _add_para(doc, "  hybrid      : average of novelty and error.")
     _add_para(doc,
         "  entropy     : signal_t = |y_{t-1} - y_{t-2}| - ref (output volatility, "
-        "detached).")
+        "detached). This is the main controller studied below.")
     _add_para(doc,
         "  uncertainty : signal_t = log sigma_{t-1} - ref (from a probabilistic head).")
+    _add_para(doc,
+        "  ratio       : signal_t = ref - out_vol / (in_vol + eps) (autoregulating).")
+    _add_para(doc,
+        "  random      : signal_t = eta_t where eta_t ~ N(0, sigma^2) (used as a "
+        "causal ablation in Section 4.4).")
     _add_para(doc,
         "The gain update is g_t = clip(g_{t-1} + eta * signal_t, [g_min, g_max]), "
         "with all terms detached. The crucial property is that BPTT cannot "
@@ -237,13 +265,15 @@ def make_article(doc_path, data):
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
         "D_t = diag(1 - tanh^2(pre_t)) is the tanh derivative. The effective "
         "spectral radius satisfies rho(J_t) <= ||D_t||_op * g_t * rho(W).")
-    _add_para(doc, "Proposition 2 (Positive feedback for entropy).", bold=True)
+    _add_para(doc, "Proposition 2 (Self-stabilizing feedback for entropy).", bold=True)
     _add_para(doc,
         "When the entropy controller is active, high output volatility raises g_t, "
-        "which in turn produces larger pre-activations, which saturate the tanh and "
-        "reduce D_t. However, the controller also responds to its own effect through "
-        "the output, yielding a bounded fixed point where mean ||D_t|| * g_t * rho(W) "
-        "stabilizes near 1 (edge of chaos).")
+        "which in turn produces larger pre-activations and saturates the tanh, "
+        "reducing D_t. The reduction of D_t damps the output, which lowers the "
+        "controller signal, which in turn lowers g_t. This closed loop is "
+        "self-stabilizing: under weak regularity assumptions it admits a bounded "
+        "fixed point where E[||D_t|| * g_t * rho(W)] stabilizes near 1, i.e. the "
+        "edge of chaos.")
     _add_para(doc, "Proposition 3 (Mean-field Lyapunov).", bold=True)
     _add_para(doc,
         "Under weak assumptions, the maximum Lyapunov exponent admits the decomposition "
@@ -269,14 +299,17 @@ def make_article(doc_path, data):
         "memory projection, and readout are trained.")
 
     _add_figure(doc, FIGURES / "main_result.png",
-                "Figure 1. (a) Distribution of auto-regressive RMSE at horizon 100 "
-                "across 20 seeds for three controllers. Points are individual seeds; "
-                "horizontal bars are medians, vertical bars are inter-quartile ranges, "
-                "diamonds are means. The entropy controller outperforms the fixed-gain "
-                "baseline with p = 0.003, Cohen d = 0.87 (strong effect). (b) Maximum "
-                "Lyapunov exponent at convergence. Entropy is the only controller "
-                "whose seeds cross lambda = 0 (10 of 20, dark points). Fixed and "
-                "hybrid remain strictly contractive.",
+                "Figure 1. Phase 10a (AURAv2, frozen W at rho = 0.9, n = 20). "
+                "(a) Distribution of auto-regressive RMSE at horizon 100 across "
+                "20 seeds for three controllers. Points are individual seeds; "
+                "horizontal bars are medians, vertical bars are inter-quartile "
+                "ranges, diamonds are means. The entropy controller outperforms "
+                "the fixed-gain baseline with p = 0.003, Cohen d = 0.87 (strong). "
+                "The hybrid controller (novelty + error) is intermediate and is "
+                "shown for context. (b) Maximum Lyapunov exponent at convergence. "
+                "Entropy is the only controller whose seeds cross lambda = 0 "
+                "(10 of 20, dark points). Fixed and hybrid remain strictly "
+                "contractive.",
                 width_in=6.2)
 
     p10a_h100 = data["p10a_raw"]
@@ -326,11 +359,14 @@ def make_article(doc_path, data):
                      "p-value", "rho_final (fixed)"],
                rows3, widths=[0.9, 1.5, 1.0, 1.0, 1.4])
     _add_para(doc,
-        "Two observations. (i) The effect size persists: d = 0.63 at rho_init = 0.9 "
-        "and d = 1.11 at rho_init = 1.3, comparable to d = 0.87 with frozen W. "
-        "(ii) rho_final stays very close to rho_init, i.e. BPTT does not significantly "
-        "reshape W away from its orthogonal initialization. This explains why the "
-        "controller retains its role.")
+        "Phase 11 is a preliminary sweep at n = 3 per cell: effect sizes are "
+        "suggestive (d = 0.19 to 1.11) but the small n means confidence intervals "
+        "are wide and no cell reaches alpha = 0.05 individually. We selected the "
+        "cell with the largest Cohen d (rho_init = 1.3) for a confirmation run at "
+        "n = 20 (Phase 12 below). We also verify that rho_final stays very close "
+        "to rho_init across all four cells, i.e. BPTT does not significantly reshape "
+        "W away from its orthogonal initialization. This explains why the detached "
+        "controller retains its role under BPTT.")
 
     if data["p12_raw"] is not None:
         p12 = data["p12_raw"]
@@ -344,6 +380,14 @@ def make_article(doc_path, data):
                     ["entropy", len(ae), f"{ae.mean():.3f} +/- {ae.std(ddof=1):.3f}",
                      f"{w['d']:+.2f}", f"{w['p']:.3f}"]],
                    widths=[1.3, 0.6, 2.0, 1.0, 1.0])
+        _add_para(doc,
+            f"At n = 20, Delta = {w['delta']:+.3f}, Cohen d = {w['d']:+.2f}, "
+            f"p = {w['p']:.3f}: the controller's advantage is thus confirmed with "
+            "trainable W. The effect size is moderate (medium), smaller than the "
+            "d = 0.87 obtained with frozen W; freezing W removes a confounding "
+            "source of variance across seeds, which inflates the apparent benefit "
+            "of the controller. Both the frozen-W and trainable-W results together "
+            "form our main empirical claim.")
     else:
         _add_para(doc, "(Phase 12 running at time of writing; results to appear in "
                        "the final version.)", italic=True)
@@ -487,7 +531,7 @@ def make_article(doc_path, data):
             f"{r['test_mse_mean']:.3e}",
             f"{r['auto_rmse_h100_mean']:.3f}",
         ])
-    _add_para(doc, "Table 4. Phase 10b - ETTh1 OT, window 96, horizon 96, "
+    _add_para(doc, "Table 7. Phase 10b - ETTh1 OT, window 96, horizon 96, "
                    "3 seeds.", bold=True)
     _add_table(doc, ["Model", "Controller", "Params", "MSE (1-step)", "RMSE_100"],
                rows4, widths=[1.1, 1.1, 0.9, 1.3, 1.2])
@@ -514,14 +558,37 @@ def make_article(doc_path, data):
     # 5. Limitations
     _add_heading(doc, "5. Limitations", level=2)
     _add_para(doc,
-        "First, we evaluate on one synthetic chaotic benchmark and one real "
-        "quasi-periodic benchmark. More chaotic real datasets (e.g. "
-        "weather extremes, ECG, neural recordings) are needed. Second, our "
-        "statistical tests cover n = 20 seeds; this is sufficient to establish an "
-        "effect, not its exact magnitude. Third, we fix the hidden size to 64 and "
-        "train on CPU for budget reasons. Fourth, the entropy controller has three "
-        "hyperparameters (eta, g_min, g_max, reference) that we did not tune per "
-        "task.")
+        "First, our synthetic benchmarks cover four forms of non-stationarity "
+        "(piecewise frequency switch, multi-switch, continuous chirp, Lorenz with "
+        "drifting rho) but all are one-dimensional. Multi-dimensional non-"
+        "stationary dynamics (e.g. neural recordings, ECG arrhythmias, non-"
+        "stationary weather extremes) remain to be tested.")
+    _add_para(doc,
+        "Second, the training x test (stationary x non-stationary) grid is "
+        "measured on three of four cells (Sections 4.3, 4.5, 4.6); we did not run "
+        "the 'non-stationary training, stationary test' cell, which would further "
+        "localize whether the controller's benefit is a property of training "
+        "alone or of the joint train-test distribution.")
+    _add_para(doc,
+        "Third, real-data evaluation covers four quasi-periodic benchmarks "
+        "(ETTh1, ETTh2, ETTm1, SILSO sunspots) at a single horizon (96 steps). "
+        "Standard ETT benchmarks additionally test horizons 192, 336, 720; "
+        "it remains possible that non-stationarity at longer horizons would "
+        "change the picture. We did not run those out of compute budget.")
+    _add_para(doc,
+        "Fourth, we fix the hidden size to H = 64 and train on CPU for budget "
+        "reasons; a scaling study (H up to a few hundred) is left to future work.")
+    _add_para(doc,
+        "Fifth, the entropy controller has four hyperparameters (eta, g_min, "
+        "g_max, reference) that we did not tune per task; our tuning sweep "
+        "for the ratio controller on ETTm1 (Section 4.7) suggests that per-task "
+        "tuning would not rescue the real-data result.")
+    _add_para(doc,
+        "Sixth, our causal ablation (Section 4.4) compares entropy to a random "
+        "controller of matched magnitude at the signal level. A stronger "
+        "ablation would compare entropy to a scheduled-gain baseline following "
+        "the same empirical trajectory as entropy but conditioned only on time, "
+        "severing the closed loop with the model's own output.")
 
     # 6. Related work
     _add_heading(doc, "6. Related work", level=2)
@@ -611,24 +678,24 @@ def make_article(doc_path, data):
         "A simple, detached gain controller driven by the model's own output "
         "volatility allows a recurrent network to operate stably at the edge of "
         "chaos (positive maximum Lyapunov exponent) and significantly improves "
-        "long-horizon forecasting of a regime-switching signal (p = 0.003, d = 0.87 "
-        "with frozen W; p = 0.024, d = 0.62 with trainable W, n = 20). A causal "
-        "ablation (Section 4.4) shows that this benefit comes from the "
-        "informativeness of the entropy signal, not from gain stochasticity: a "
-        "random-perturbation controller with matched magnitude fails to help "
-        "(p = 0.11) and is strongly dominated by entropy (d = +1.05, p < 0.001). "
-        "The effect generalizes across four distinct synthetic non-stationary "
-        "regimes (Section 4.5, Phase 16): entropy beats fixed in direction on "
-        "all four tasks (discrete, continuous and chaotic forms of "
-        "non-stationarity), reaching significance on two. A scope-isolation "
-        "experiment (Section 4.6, Phase 17) shows that non-stationarity in the "
-        "training distribution is a necessary condition for the benefit: with "
-        "stationary training, entropy is significantly worse than fixed (d = "
-        "-0.85 to -1.00). The mechanism does not generalize to the quasi-periodic "
-        "ETT and sunspots benchmarks either (Section 4.7). We view this as a "
-        "well-scoped positive result: the controller is useful when, and only "
-        "when, the training distribution itself contains non-stationarity for "
-        "the network to exploit.")
+        "long-horizon forecasting of a regime-switching signal. The core "
+        "measurements are p = 0.003, d = 0.87 with frozen W (Section 4.2) and "
+        "p = 0.024, d = 0.62 with trainable W (Section 4.3), both at n = 20 "
+        "seeds. A causal ablation (Section 4.4) shows that this benefit is due "
+        "to the informativeness of the entropy signal, not to gain stochasticity: "
+        "a magnitude-matched random-perturbation controller fails to help "
+        "(p = 0.11) and is strongly dominated by entropy (d = +1.05, "
+        "p < 0.001). The effect generalizes in direction across four distinct "
+        "synthetic non-stationary regimes (Section 4.5), reaching significance "
+        "on two. A scope-isolation experiment (Section 4.6) establishes that "
+        "non-stationarity in the training distribution is a necessary condition "
+        "for the benefit: with stationary training, entropy is significantly "
+        "worse than fixed (d = -0.85 to -1.00). The mechanism does not "
+        "generalize to the quasi-periodic ETT and sunspots benchmarks either "
+        "(Section 4.7). We view this as a well-scoped positive result with "
+        "both a causal mechanism and an explicitly demarcated domain of "
+        "validity: the controller is useful when, and only when, the training "
+        "distribution contains non-stationarity for the network to exploit.")
 
     doc.save(doc_path)
     print(f"Written article : {doc_path}")
