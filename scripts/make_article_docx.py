@@ -280,9 +280,11 @@ def make_article(doc_path, data):
         "edge of chaos.")
     _add_para(doc, "Proposition 3 (Mean-field Lyapunov).", bold=True)
     _add_para(doc,
-        "Under weak assumptions, the maximum Lyapunov exponent admits the decomposition "
-        "lambda_max = log(rho(W)) + E[log g_t] + E[log ||D_t||_op]. The controller "
-        "shifts the sum through the second and third terms.")
+        "Under weak independence assumptions between D_t, g_t and the directions of "
+        "the long-run Jacobian product, the maximum Lyapunov exponent admits the "
+        "mean-field approximation lambda_max ~= log(rho(W)) + E[log g_t] + "
+        "E[log ||D_t||_op]. The controller shifts the sum through the second and "
+        "third terms.")
 
     # 4. Experiments
     _add_heading(doc, "4. Experiments", level=2)
@@ -434,7 +436,9 @@ def make_article(doc_path, data):
             "Two findings. (i) Random gain perturbation does NOT improve upon fixed "
             f"(d = {w_fr['d']:+.2f}, p = {w_fr['p']:.3f}); if anything it hurts, and "
             "produces an explosive Lyapunov exponent (lambda ~= +0.55), indicating "
-            "that W fails to stabilize. (ii) The entropy controller strongly beats "
+            "that the trained W cannot compensate for the uninformative gain "
+            "perturbations and the dynamics fail to stabilize. (ii) The entropy "
+            "controller strongly beats "
             f"the random one (d = {w_re['d']:+.2f}, p = {w_re['p']:.4f}). This "
             "isolates the contribution of the entropy signal from mere stochasticity: "
             "it is the informativeness of the gain update, not its variability, that "
@@ -526,7 +530,9 @@ def make_article(doc_path, data):
     _add_heading(doc, "4.7 Real-world data: an honest negative result", level=3)
     _add_para(doc,
         "We evaluate AURAv2 on the ETTh1 Oil Temperature benchmark (Zhou et al. 2021), "
-        "a standard time-series forecasting dataset. Window = 96, horizon = 96.")
+        "a standard time-series forecasting dataset. Training window = 96; "
+        "evaluation metric is auto-regressive RMSE at horizon 100 (RMSE_100), "
+        "consistent with Section 4.1.")
     p10b = data["p10b_agg"]
     rows4 = []
     for _, r in p10b.iterrows():
@@ -535,8 +541,8 @@ def make_article(doc_path, data):
             f"{r['test_mse_mean']:.3e}",
             f"{r['auto_rmse_h100_mean']:.3f}",
         ])
-    _add_para(doc, "Table 9. Phase 10b - ETTh1 OT, window 96, horizon 96, "
-                   "3 seeds.", bold=True)
+    _add_para(doc, "Table 9. Phase 10b - ETTh1 OT, training window 96, "
+                   "RMSE at autoregressive horizon 100, 3 seeds.", bold=True)
     _add_table(doc, ["Model", "Controller", "Params", "MSE (1-step)", "RMSE_100"],
                rows4, widths=[1.1, 1.1, 0.9, 1.3, 1.2])
     _add_para(doc,
