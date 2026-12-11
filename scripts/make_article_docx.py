@@ -526,15 +526,84 @@ def make_article(doc_path, data):
     # 6. Related work
     _add_heading(doc, "6. Related work", level=2)
     _add_para(doc,
-        "Echo State Networks (Jaeger 2001) fix W with rho < 1 and train only a linear "
-        "readout, deliberately staying contractive. Edge-of-chaos phenomena in "
-        "reservoir computing have been studied theoretically (Bertschinger and "
-        "Natschlager 2004) but rarely used as a design target for trainable RNNs. "
-        "Gradient flossing (Engelken et al. 2023) directly regularizes the Lyapunov "
-        "spectrum during training. AURAv2 differs by operating at the edge of chaos "
-        "through a detached, non-differentiable controller rather than through "
-        "gradient regularization, which permits a clean analysis of the controller's "
-        "contribution.")
+        "Edge-of-chaos as a computational regime in recurrent systems is a long-"
+        "standing idea (Langton 1990; Bertschinger and Natschlager 2004; "
+        "Boedecker et al. 2012). Echo State Networks (Jaeger 2001) fix W at rho "
+        "slightly below 1 and train only a linear readout, deliberately staying "
+        "contractive; AURAv2 differs by initialising above stability (rho ~= 1.1 "
+        "to 1.3) and training W end-to-end under BPTT, with gain control keeping "
+        "the effective product near 1. Four lines of work are directly adjacent.",
+        bold=False)
+
+    _add_para(doc, "Local homeostatic ESN regulation.", bold=True)
+    _add_para(doc,
+        "Wergeter and colleagues (Local homeostatic regulation of the spectral "
+        "radius of echo-state networks, arXiv:2101.10665, 2021) introduce "
+        "per-neuron local rules on biases b_i and gains a_i (flow control and "
+        "variance control) that implicitly drive the ESN's spectral radius toward "
+        "a target. Our setting differs on three axes: W is fully trainable (not a "
+        "fixed reservoir), the controller is a single global scalar gain (not "
+        "per-neuron), and its driver is the model's own output volatility rather "
+        "than each neuron's internal activity. The homeostasis target is a "
+        "specific rho; AURA targets lambda_max ~ 0 as an empirical consequence "
+        "of the controller.")
+
+    _add_para(doc, "Brain-inspired adaptive reservoir dynamics.", bold=True)
+    _add_para(doc,
+        "Srinivasan, Plenz and Girvan (Boosting Reservoir Computing with "
+        "Brain-inspired Adaptive Dynamics, arXiv:2504.12480, 2025) adjust only "
+        "inhibitory synapses via local firing-rate homeostasis, while the rest of "
+        "the reservoir and the readout follow the standard RC pipeline (ridge). "
+        "This again is a local, non-gradient rule on a fixed-W architecture, "
+        "whereas AURA couples a global non-gradient controller to a trainable W. "
+        "The target quantities also differ (firing rates vs. edge-of-chaos "
+        "dynamics).")
+
+    _add_para(doc, "Neuromodulated low-rank RNNs.", bold=True)
+    _add_para(doc,
+        "Shine et al. (Structured flexibility in recurrent neural networks via "
+        "neuromodulation, NeurIPS 2024) implement neuromodulation by an auxiliary "
+        "RNN that outputs a sigmoid K-vector rescaling the rank-1 components of a "
+        "low-rank recurrent matrix. The modulator is driven by the external task "
+        "input (plus state feedback in one variant) and is trained end-to-end by "
+        "gradient. AURA's controller is non-differentiable, outputs a single "
+        "scalar gain multiplying the full W, and is driven by the model's own "
+        "output volatility rather than the task input. Neuromodulated RNNs target "
+        "task flexibility and transfer, not edge-of-chaos dynamics.")
+
+    _add_para(doc, "Learnable per-neuron gain inside BPTT.", bold=True)
+    _add_para(doc,
+        "Geadah et al. (Advantages of biologically-inspired adaptive neural "
+        "activation in RNNs during learning, arXiv:2006.12253, 2020) parametrise "
+        "the activation as gamma(x; n, s) with trainable gain n and saturation s, "
+        "optimised by autograd alongside W. On the Copy task they observe that "
+        "'Lyapunov exponents are kept close to zero in the case of homogeneous "
+        "adaptation', though they explicitly caveat that on language modelling "
+        "'Lyapunov exponents alone do not explain the adaptation dynamics'. Their "
+        "approach is a fully-differentiable activation shape rather than an "
+        "external controller; the gain n flows through BPTT, there is no separate "
+        "non-differentiable signal path, and lambda ~ 0 is an outcome rather than "
+        "a design target.")
+
+    _add_para(doc, "Gradient flossing.", bold=True)
+    _add_para(doc,
+        "Engelken et al. (Gradient flossing, NeurIPS 2023) add a regulariser "
+        "that pushes one or more Lyapunov exponents toward a target, estimated "
+        "differentiably via QR decomposition of the Jacobians. Target and "
+        "mechanism are both gradient-based and applied at training time only. "
+        "AURA instead holds lambda near 0 at inference through an online, "
+        "non-differentiable control loop, which permits a direct causal ablation "
+        "of the controller's contribution (Section 4.4).")
+
+    _add_para(doc, "Our positioning.", bold=True)
+    _add_para(doc,
+        "AURA sits at a specific intersection of these lines: trainable W under "
+        "BPTT; a single globally-scalar gain; a non-differentiable controller "
+        "whose signal is the model's own output volatility; and edge-of-chaos "
+        "(lambda_max ~ 0) as the explicit design target. We are not aware of a "
+        "prior paper combining these five choices. The absence of an informative "
+        "'random' baseline in most of the above work also motivates our causal "
+        "ablation (Section 4.4), which to our knowledge is novel in this family.")
 
     # 7. Conclusion
     _add_heading(doc, "7. Conclusion", level=2)
