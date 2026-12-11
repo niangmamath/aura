@@ -250,16 +250,106 @@ Format : `YYYY-MM-DD — [phase] action. Raison. Impact.`
   seul signal qui maintient λ > 0 à travers BPTT : corrélation positive entre volatilité-
   sortie et non-saturation des neurones → feedback positif stabilisé par clip g_max.
 
-## À venir (Phase 10+)
-- [ ] n=10-20 sur sweet spot entropy pour atteindre p<0.05 sur regime_switch et NYC Taxi
-- [ ] Datasets réels supplémentaires : ETT (Zhou 2021), Electricity, Traffic
-- [ ] Baseline moderne : PatchTST à 12k params
-- [ ] Figures publication-quality : courbes h vs horizon, boxplots, trajectoires de gain
-- [ ] Instrumentation entraînement : logger les 3 termes de Prop 2 pour vérifier prédiction
-      quantitative
-- [ ] Rédaction TMLR : 8 pages + annexes
-- [ ] Scheduling Flossing avec cible λ > 0 (pas 0) pour tester régime strictement instable
-- [ ] Revisiter B.3 : state-space models (Mamba/S4) ou Transformer+gain si RNN BPTT semble
-      réellement incompatible avec le contrôleur adaptatif
-- [ ] Figures : courbes RMSE vs horizon, boxplots multi-seed, trajectoires de gain
-- [ ] Rapport technique final (Phase 8)
+### Phase 10a — Validation statistique n=20 (sweet spot, W gelé)
+- **[experiment]** `scripts/phase10a_n20_sweetspot.py` — 60 runs (3 contrôleurs × 20 seeds),
+  regime_switch, AURAv2, W gelé à ρ=0.9.
+- **[finding — résultat principal]** entropy > fixed sur h100 : Δ=+0.256, Cohen d=**0.87**,
+  **p=0.003** (Welch unilatéral, n=20). Hybrid intermédiaire (d=0.63, p=0.015).
+- **[finding — λ]** entropy maintient λ>0 sur 10/20 seeds, confirme edge-of-chaos stable.
+- **[deliverable]** `docs/figures/main_result.png/pdf` (2 panneaux : h100 distributions +
+  λ_max avec compteur λ>0), généré par `scripts/make_main_figure.py`.
+
+### Phase 10b — ETTh1 (données réelles quasi-périodiques)
+- **[data]** ETTh1 OT (Zhou 2021), 17 420 points horaires sur 2 ans.
+- **[experiment]** `scripts/phase10b_etth1.py` — 15 runs.
+- **[finding — négatif honnête]** RNN/GRU (h100 ≈ 0.40-0.47) battent AURAv2 variants
+  (0.75-1.13) sur long horizon. Entropy maintient λ>0 (+0.028) en 1/3 seed mais sans
+  bénéfice de prévision. Scope limit : AURA inutile en quasi-périodique.
+
+### Phase 11 — W entraînable, sweep ρ (n=3)
+- **[experiment]** `scripts/phase11_wtrain.py` — 48 runs (4 ctrl × 4 ρ × 3 seeds).
+- **[finding — robustesse]** L'effet d'entropy survit avec W entraînable : d=0.63 à ρ=0.9,
+  d=1.11 à ρ=1.3. BPTT ne modifie quasiment pas W (ρ_final ≈ ρ_init). Justifie Phase 12.
+
+### Phase 12 — Confirmation n=20, ρ=1.3, W entraînable
+- **[experiment]** `scripts/phase12_wtrain_n20.py` — 40 runs (2 ctrl × 20 seeds).
+- **[finding — W libre]** Δ=+0.245, **d=0.62, p=0.024**. Entropy > fixed confirmé
+  statistiquement avec W pleinement entraînable.
+
+### Phase 13 — Datasets réels (ETTh2, ETTm1, Sunspots)
+- **[data]** ETTh2, ETTm1 (Zhou 2021), SILSO monthly sunspots.
+- **[experiment]** `scripts/phase13_datasets_sweep.py` — 36 runs.
+- **[finding — négatif]** Entropy n'améliore sur aucun des 3 datasets. Diagnostic :
+  entropy pousse gain monotoniquement vers le haut, sans autorégulation.
+
+### Phase 14 — Ratio controller (autorégulation)
+- **[model]** Nouveau contrôleur `ratio` : signal = ref - out_vol/(in_vol + eps). Baisse
+  gain sur sur-chaos, monte sur sous-signal. Dans `src/models.py::AURAv2._update_gain`.
+- **[experiment]** `scripts/phase14_ratio.py` — 24 runs (4 datasets × 2 ctrl × 3 seeds).
+- **[finding]** Ratio bouge dans le bon sens (gain=1.55 sur chaos, 0.80 sur ETTh2
+  régulier) mais ne bat fixed sur aucun dataset à n=3. Justifie tuning (Phase 15).
+
+### Phase 15 — Tuning ratio sur ETTm1 (n=6)
+- **[experiment]** `scripts/phase15_ratio_tune.py` — 24 runs (fixed + ratio r∈{0.5, 1.0,
+  1.5} × 6 seeds).
+- **[finding]** Aucune variante ratio ne bat fixed significativement. r=0.5 affiche -1.2%
+  (p≈0.19, NS) mais mécanisme trivial : gain s'écrase à 0.57, équivalent à petit gain
+  fixe. Confirmation : tuning n'apporte rien sur ETT.
+
+### Phase 15bis — Ablation causale (random vs entropy)
+- **[model]** Nouveau contrôleur `random` : signal = randn × 0.05, même ordre de grandeur
+  que entropy mais aucune info. Dans `src/models.py`.
+- **[experiment]** `scripts/phase15bis_random_ablation.py` — 60 runs (fixed, entropy,
+  random × 20 seeds), même setup que Phase 12.
+- **[finding — causalité]** random ne bat PAS fixed (d=-0.39, p=0.11). Entropy écrase
+  random : **d=+1.05, p=0.0005**. Le SIGNAL d'entropy cause le bénéfice, pas le mouvement.
+- **[finding — dynamique]** random produit λ ≈ +0.55 (chaos explosif non contrôlé),
+  entropy λ ≈ +0.03 (chaos léger contrôlé). Le contrôleur guide W vers un régime utile.
+
+### Phase 16 — Généralisation synthétique
+- **[data]** Nouveaux générateurs : `regime_switch_3` (3 switches), `chirp` (drift
+  continu), `lorenz_drift` (ρ dérive 24→32). Dans `src/data.py`.
+- **[experiment]** `scripts/phase16_generalization.py` — 80 runs (4 tâches × 2 ctrl × 10
+  seeds).
+- **[finding — généralisation]** 4/4 tâches : entropy > fixed en direction.
+  regime_switch_3 (p=0.050), lorenz_drift (p=0.024, d=0.88) significatives ; regime_switch
+  et chirp en trend fort (d=0.57-0.67). La thèse se généralise à discrete, continu et
+  chaotique-dérivant.
+
+### Phase 17 — Scope : non-stat d'entraînement nécessaire
+- **[data]** Nouveau générateur `regime_switch_late` (switch à 85%, train+val stationnaires).
+- **[experiment]** `scripts/phase17_online_drift.py` — 40 runs.
+- **[finding — scope]** regime_switch_late : entropy PIRE, d=-0.85, p=0.029.
+  sinusoids (contrôle stat+stat) : entropy PIRE, d=-1.00, p=0.013.
+  **La non-stationnarité d'entraînement est nécessaire pour le bénéfice d'entropy.**
+- **[refutation]** La claim "adaptation online sans retrain" est **directement réfutée** :
+  entropy aggrave la dégradation sur régime inconnu, ne la compense pas.
+
+### Related work — lecture rigoureuse
+- **[doc]** Phase 5a (`docs/phase5a_literature.md`) + extension via 6 recherches web
+  élargies et lecture effective de 4 papers adjacents :
+  - Wörgötter 2021 (arXiv:2101.10665) — homéostasie ESN locale sur ρ cible.
+  - Srinivasan 2025 (arXiv:2504.12480) — RC adaptatif via plasticité inhibitrice.
+  - Shine et al. NeurIPS 2024 — neuromodulation différentiable sur low-rank W.
+  - Geadah 2020 (arXiv:2006.12253) — gain d'activation gradient-entraîné.
+- Positionnement précis par axe de design dans section 6 de `docs/AURA_article.docx`.
+
+### Infrastructure open-source / reproductibilité
+- **[repo]** GitHub https://github.com/niangmamath/aura (privé, à passer public au submit).
+- **[license]** MIT (`LICENSE`).
+- **[deps]** `requirements.txt` avec versions bornées (torch, numpy, pandas, scipy,
+  matplotlib + outils doc).
+- **[data]** `data/README.md` : sources, licences, SHA256 par dataset.
+  `scripts/download_data.py` : téléchargement + vérification intégrité automatiques.
+- **[reproduction]** `scripts/reproduce_main_result.py` : vérifie Phase 12 + 15bis à partir
+  des CSV (5 s, pas de retrain). `scripts/reproduce_all.py` : enchaîne phases clés (~12 h).
+- **[citation]** `CITATION.cff` pour bouton "Cite this repo" GitHub.
+- **[readme]** Section "Résultats principaux" + "Reproduire en 5 minutes" + chemin
+  reproduction complète.
+
+## À venir
+- [ ] Phase 18 (optionnelle) : train non-stat + test stat, 4e case de la grille.
+- [ ] Baselines modernes : PatchTST, N-BEATS à paramètres comparés.
+- [ ] Horizons multiples sur ETT (96/192/336/720) au cas où l'effet apparaît plus loin.
+- [ ] Repo public + tag `v1.0-tmlr-submission` + DOI Zenodo le jour du submit.
+- [ ] Soumission TMLR ou workshop NeurIPS (ML for Time Series, ML for Dynamical Systems).
