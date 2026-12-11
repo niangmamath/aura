@@ -1,13 +1,72 @@
 # AURA — Adaptive Unstable-Recurrent Architecture
 
-Prototype de recherche : étude d'une architecture récurrente dont le régime
-dynamique est régulé de façon adaptative. **Hypothèse à tester, pas une méthode
-publiée.** Ne pas présenter AURA comme une AGI ni comme une architecture supérieure.
+A PyTorch package for recurrent forecasting with a **non-differentiable,
+detached gain controller** that keeps the hidden state near the edge of chaos
+on non-stationary signals. Source of the article in `docs/AURA_article.docx`.
 
-## Question centrale
-> Dans quelles conditions, et sur quelles tâches, une régulation adaptative du régime
-> dynamique d'un RNN apporte-t-elle un avantage mesurable par rapport à une dynamique
-> fixe, à capacité et budget comparables ?
+## Install
+
+```bash
+pip install -e .                        # from this repo
+# or (planned) pip install aura-rnn
+```
+
+Requirements: Python ≥ 3.9, PyTorch ≥ 2.0, numpy.
+
+## Quickstart (Level A — scikit-learn style)
+
+```python
+import numpy as np
+from aura import AURAv2Forecaster
+
+series = np.sin(np.linspace(0, 20 * np.pi, 2000)).astype(np.float32)
+model = AURAv2Forecaster(hidden_size=32, controller="entropy", epochs=5)
+model.fit(series[:-200])
+forecast = model.predict(series[-264:-200], horizon=100)
+```
+
+See `examples/quickstart.py`.
+
+## Drop-in nn.Module (Level B)
+
+```python
+from aura import AURAv2
+model = AURAv2(input_size=1, hidden_size=64, controller="entropy",
+               spectral_scale=1.3, initial_gain=1.2)
+y = model(x)   # x: [B, T, D]  ->  y: [B, T, D]
+```
+
+Use this to embed AURAv2 in a bigger PyTorch pipeline (`examples/custom_rnn.py`).
+
+## Controller alone (Level C)
+
+```python
+from aura.controllers import EntropyController
+ctrl = EntropyController(ref=0.05, eta=0.02, g_bounds=(0.5, 4.0))
+g_t = ctrl.step(y_t, y_prev)   # scalar, no autograd
+```
+
+Plug the AURA control mechanism into your own RNN / Transformer / SSM
+(`examples/controller_only.py`).
+
+## When to use AURA (paper-validated scope)
+
+Use AURA when your **training distribution itself contains non-stationarity**
+and you want a recurrent model that stays stable at the edge of chaos:
+
+- regime-switching signals (Δ RMSE_100 = +38 %, p = 0.003, d = 0.87, frozen W)
+- chaotic parameter drift (Lorenz-63 with drifting ρ)
+- continuous frequency drift (chirp)
+
+Do NOT use AURA on quasi-periodic benchmarks (ETT, sunspots) or when training is
+stationary and only test time is non-stationary — in those regimes the
+controller matches or hurts the fixed baseline (paper Section 4.6, Phase 17).
+
+## Research question
+
+> Under what conditions, and on what tasks, does adaptive regulation of a
+> recurrent network's dynamical regime improve forecasting over a fixed regime,
+> at matched capacity?
 
 ## Résultats principaux (phases 12, 15bis, 16)
 

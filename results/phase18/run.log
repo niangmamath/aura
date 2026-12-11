@@ -1,0 +1,48 @@
+            nyc_taxi |   fixed s 1 | mse=2.317e-01 | h100=2.162 | lam=+0.0336 | 229.2s
+            nyc_taxi |   fixed s 2 | mse=2.284e-01 | h100=0.698 | lam=+0.0435 | 300.1s
+            nyc_taxi |   fixed s 3 | mse=2.269e-01 | h100=0.927 | lam=+0.0246 | 302.2s
+            nyc_taxi |   fixed s 4 | mse=2.360e-01 | h100=0.884 | lam=+0.0335 | 298.7s
+            nyc_taxi |   fixed s 5 | mse=2.048e-01 | h100=0.719 | lam=+0.0351 | 326.9s
+            nyc_taxi |   fixed s 6 | mse=2.445e-01 | h100=1.421 | lam=+0.0332 | 359.6s
+            nyc_taxi |   fixed s 7 | mse=2.262e-01 | h100=1.915 | lam=+0.0226 | 306.3s
+            nyc_taxi |   fixed s 8 | mse=2.411e-01 | h100=0.817 | lam=+0.0308 | 307.1s
+            nyc_taxi |   fixed s 9 | mse=2.253e-01 | h100=1.832 | lam=+0.0337 | 245.6s
+            nyc_taxi |   fixed s10 | mse=2.184e-01 | h100=3.086 | lam=+0.0416 | 227.0s
+            nyc_taxi | entropy s 1 | mse=2.198e-01 | h100=1.709 | lam=+0.1565 | 234.6s
+            nyc_taxi | entropy s 2 | mse=2.412e-01 | h100=0.989 | lam=+0.2153 | 236.7s
+            nyc_taxi | entropy s 3 | mse=2.270e-01 | h100=0.926 | lam=+0.1102 | 237.2s
+            nyc_taxi | entropy s 4 | mse=2.540e-01 | h100=0.915 | lam=+0.1622 | 248.9s
+            nyc_taxi | entropy s 5 | mse=2.282e-01 | h100=0.944 | lam=+0.1180 | 237.0s
+            nyc_taxi | entropy s 6 | mse=2.546e-01 | h100=1.487 | lam=+0.1082 | 296.9s
+            nyc_taxi | entropy s 7 | mse=2.323e-01 | h100=1.818 | lam=+0.0982 | 316.2s
+            nyc_taxi | entropy s 8 | mse=2.418e-01 | h100=1.205 | lam=+0.0996 | 293.5s
+            nyc_taxi | entropy s 9 | mse=2.267e-01 | h100=1.586 | lam=+0.0978 | 296.5s
+            nyc_taxi | entropy s10 | mse=2.257e-01 | h100=3.233 | lam=+0.1352 | 311.9s
+    nab_ambient_temp |   fixed s 1 | mse=1.039e-01 | h100=1.335 | lam=+0.0086 | 158.6s
+    nab_ambient_temp |   fixed s 2 | mse=9.744e-02 | h100=0.977 | lam=-0.0071 | 142.4s
+    nab_ambient_temp |   fixed s 3 | mse=9.214e-02 | h100=1.507 | lam=+0.0047 | 188.7s
+    nab_ambient_temp |   fixed s 4 | mse=9.377e-02 | h100=1.667 | lam=+0.0124 | 212.5s
+    nab_ambient_temp |   fixed s 5 | mse=9.258e-02 | h100=1.394 | lam=+0.0163 | 212.7s
+    nab_ambient_temp |   fixed s 6 | mse=1.130e-01 | h100=1.060 | lam=+0.0284 | 212.2s
+    nab_ambient_temp |   fixed s 7 | mse=1.043e-01 | h100=1.755 | lam=+0.0193 | 210.1s
+    nab_ambient_temp |   fixed s 8 | mse=9.216e-02 | h100=1.553 | lam=+0.0097 | 209.1s
+    nab_ambient_temp |   fixed s 9 | mse=8.983e-02 | h100=1.927 | lam=-0.0025 | 201.3s
+    nab_ambient_temp |   fixed s10 | mse=1.020e-01 | h100=1.686 | lam=+0.0160 | 219.5s
+    nab_ambient_temp | entropy s 1 | mse=1.000e-01 | h100=1.401 | lam=+0.1026 | 175.4s
+    nab_ambient_temp | entropy s 2 | mse=9.613e-02 | h100=1.317 | lam=+0.0549 | 219.8s
+    nab_ambient_temp | entropy s 3 | mse=9.051e-02 | h100=1.406 | lam=+0.0539 | 172.3s
+    nab_ambient_temp | entropy s 4 | mse=9.361e-02 | h100=1.436 | lam=+0.0643 | 164.6s
+    nab_ambient_temp | entropy s 5 | mse=9.915e-02 | h100=1.769 | lam=+0.0944 | 180.5s
+    nab_ambient_temp | entropy s 6 | mse=9.479e-02 | h100=1.240 | lam=+0.0408 | 173.7s
+    nab_ambient_temp | entropy s 7 | mse=9.446e-02 | h100=1.488 | lam=+0.1227 | 175.5s
+    nab_ambient_temp | entropy s 8 | mse=9.349e-02 | h100=1.052 | lam=+0.1064 | 175.4s
+    nab_ambient_temp | entropy s 9 | mse=9.089e-02 | h100=1.403 | lam=+0.1025 | 174.1s
+    nab_ambient_temp | entropy s10 | mse=9.827e-02 | h100=1.692 | lam=+0.0960 | 179.0s
+    nab_machine_temp |   fixed s 1 | mse=1.084e-02 | h100=2.193 | lam=+0.0099 | 488.5s
+    nab_machine_temp |   fixed s 2 | mse=1.173e-02 | h100=1.246 | lam=+0.0271 | 556.5s
+    nab_machine_temp |   fixed s 3 | mse=1.592e-02 | h100=2.377 | lam=-0.0041 | 520.2s
+    nab_machine_temp |   fixed s 4 | mse=1.138e-02 | h100=1.390 | lam=+0.0151 | 442.6s
+    nab_machine_temp |   fixed s 5 | mse=1.000e-02 | h100=2.071 | lam=+0.0198 | 522.9s
+    nab_machine_temp |   fixed s 6 | mse=9.197e-03 | h100=1.163 | lam=+0.0111 | 549.1s
+    nab_machine_temp |   fixed s 7 | mse=2.331e-02 | h100=2.168 | lam=+0.0112 | 506.2s
+    nab_machine_temp |   fixed s 8 | mse=1.028e-02 | h100=1.246 | lam=+0.0121 | 506.2s

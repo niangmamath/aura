@@ -32,6 +32,14 @@ FILES = {
         "https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/nyc_taxi.csv",
         "d8fa6f7f0734bf5c8be12c52a94e20a82664c397d9dec4449156bd453d32856d",
     ),
+    "nab_ambient_temp.csv": (
+        "https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ambient_temperature_system_failure.csv",
+        "230b68ccca20f59d562afd5d24ad52939c9b784386bed0054018358bf9120581",
+    ),
+    "nab_machine_temp.csv": (
+        "https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/machine_temperature_system_failure.csv",
+        "92bf5b87fc7f9bba8ca0b7ec63ccaac8cb4a1371a258e8c29a10ae9c018d82a4",
+    ),
 }
 
 

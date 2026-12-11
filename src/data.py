@@ -233,6 +233,42 @@ def load_sunspots(cfg: Config) -> np.ndarray:
     return arr
 
 
+def load_nab_ambient_temp(cfg: Config) -> np.ndarray:
+    """NAB ambient_temperature_system_failure (Numenta): 7267 pts horaires, capteur
+    HVAC avec panne documentee. Non-stat reelle : drift + rupture. Z-score global."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "data" / "nab_ambient_temp.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"telecharger NAB ambient_temp dans {path}")
+    vals = []
+    with path.open() as f:
+        next(f)
+        for line in f:
+            parts = line.strip().rsplit(",", 1)
+            if len(parts) == 2:
+                vals.append(float(parts[1]))
+    arr = np.array(vals, dtype=np.float64)
+    return (arr - arr.mean()) / (arr.std() + 1e-8)
+
+
+def load_nab_machine_temp(cfg: Config) -> np.ndarray:
+    """NAB machine_temperature_system_failure (Numenta): 22695 pts a 5-min, moteur
+    industriel avec drift de panne et 4 anomalies documentees. Z-score global."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "data" / "nab_machine_temp.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"telecharger NAB machine_temp dans {path}")
+    vals = []
+    with path.open() as f:
+        next(f)
+        for line in f:
+            parts = line.strip().rsplit(",", 1)
+            if len(parts) == 2:
+                vals.append(float(parts[1]))
+    arr = np.array(vals, dtype=np.float64)
+    return (arr - arr.mean()) / (arr.std() + 1e-8)
+
+
 def generate_mackey_glass(cfg: Config, tau: int = 17, beta: float = 0.2,
                            gamma: float = 0.1, n_pow: int = 10) -> np.ndarray:
     """Mackey-Glass dy/dt = beta*y(t-tau)/(1+y(t-tau)^n) - gamma*y(t), chaotique pour tau>16.8.
@@ -273,6 +309,10 @@ def get_series(cfg: Config) -> np.ndarray:
         return load_ettm1_ot(cfg)
     if cfg.task == "sunspots":
         return load_sunspots(cfg)
+    if cfg.task == "nab_ambient_temp":
+        return load_nab_ambient_temp(cfg)
+    if cfg.task == "nab_machine_temp":
+        return load_nab_machine_temp(cfg)
     raise ValueError(f"tâche inconnue : {cfg.task}")
 
 

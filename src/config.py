@@ -11,7 +11,7 @@ ControllerKind = Literal[
     "fixed", "novelty", "error", "hybrid",
     "entropy", "uncertainty", "ratio", "random",
 ]
-TaskKind = Literal["lorenz", "sinusoids", "regime_switch", "mackey_glass", "nyc_taxi", "etth1", "etth2", "ettm1", "sunspots", "chirp", "lorenz_drift", "regime_switch_3", "regime_switch_late"]
+TaskKind = Literal["lorenz", "sinusoids", "regime_switch", "mackey_glass", "nyc_taxi", "etth1", "etth2", "ettm1", "sunspots", "chirp", "lorenz_drift", "regime_switch_3", "regime_switch_late", "nab_ambient_temp", "nab_machine_temp"]
 
 
 @dataclass
