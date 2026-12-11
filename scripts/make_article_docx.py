@@ -181,7 +181,8 @@ def make_article(doc_path, data):
         "represent such systems more faithfully than one restricted to contractive "
         "dynamics.")
     _add_para(doc,
-        "We test this hypothesis with AURAv2, a recurrent model equipped with an "
+        "We test this hypothesis with AURAv2 (Adaptive Unstable-Recurrent "
+        "Architecture, version 2), a recurrent model equipped with an "
         "adaptive gain multiplier on its recurrent weights. The gain is updated by a "
         "lightweight, non-differentiable controller based on local signals (input "
         "novelty, prediction error, output volatility, or predictive uncertainty). "
