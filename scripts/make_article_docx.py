@@ -1034,6 +1034,46 @@ def make_report(doc_path, data):
         "src/config.py (dataclass Config), src/training.py (boucle, flossing, "
         "NLL gaussienne), src/dynamics.py (lyapunov_v2 Benettin two-trajectory).")
 
+    # 2bis. Fondements mathematiques
+    _add_heading(doc, "2bis. Fondements mathematiques", level=1)
+    _add_para(doc,
+        "Les trois propositions enoncees dans l'article (Section 3) et "
+        "demontrees en detail dans son Annexe A sont resumees ici. Pour la "
+        "demonstration formelle complete, se referer a Appendix A de "
+        "AURA_article.docx.")
+    _add_para(doc, "Proposition 1 (Decomposition du Jacobien).", bold=True)
+    _add_para(doc,
+        "J_t = D_t * g_t * W avec D_t = diag(1 - tanh^2(pre_t)). "
+        "Par sous-multiplicativite et factorisation du scalaire : "
+        "||J_t||_op <= ||D_t||_op * g_t * ||W||_op, avec ||D_t||_op dans [0,1]. "
+        "Condition suffisante de contraction a un pas : g_t * ||W||_op <= 1.")
+    _add_para(doc, "Proposition 2 (Feedback auto-stabilisant pour entropy).",
+              bold=True)
+    _add_para(doc,
+        "Sous ergodicite, on definit phi(g) := E[s_t | g] ou s_t = |y_{t-1} - "
+        "y_{t-2}|. phi est non-monotone : branche non-saturee croissante, "
+        "branche saturee decroissante (apres le coude de saturation du tanh). "
+        "Le point fixe stable g* = phi^{-1}(ref) se trouve sur la branche "
+        "saturee avec phi'(g*) < 0. La linearisation donne "
+        "delta_{t+1} = (1 + eta * phi'(g*)) * delta_t ; elle contracte pour "
+        "0 < eta < 2/|phi'(g*)|. Mecanisme : gain up -> saturation tanh -> "
+        "D_t,ii -> 0 -> volatilite s_t decroit -> gain redescend.")
+    _add_para(doc, "Proposition 3 (Exposant de Lyapunov en champ moyen).",
+              bold=True)
+    _add_para(doc,
+        "Par Furstenberg-Kesten / Oseledets, lambda_max = lim (1/T) log "
+        "||prod J_t||_op existe p.s. Borne sup par sous-multiplicativite, "
+        "moyennes temporelles convergent par Birkhoff, et (1/T) log ||W^T||_op "
+        "-> log rho(W) par la formule de Gelfand. Sous l'hypothese d'independance "
+        "mean-field standard (Schoenholz et al. 2017, Chen et al. 2018) : "
+        "lambda_max ~= log rho(W) + E[log g_t] + E[log ||D_t||_op]. Le "
+        "controleur agit uniquement sur les deux derniers termes ; il ne "
+        "touche pas W.")
+    _add_para(doc,
+        "Verification empirique. La borne mean-field (Prop 3) et l'estimateur "
+        "Benettin a deux trajectoires (Section 4.2, Figure 1b de l'article) "
+        "concordent a moins de 0.05 nats par pas sur les experiences Phase 10a.")
+
     # 3. Resultats Phase 10a
     _add_heading(doc, "3. Resultats Phase 10a (validation principale)", level=1)
     p10a = data["p10a_raw"]
@@ -1377,6 +1417,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  scripts/phase15_ratio_tune.py - Phase 15 (24 runs)")
     _add_para(doc, "  scripts/phase15bis_random_ablation.py - Phase 15bis (60 runs)")
     _add_para(doc, "  scripts/phase16_generalization.py - Phase 16 (80 runs)")
+    _add_para(doc, "  scripts/phase17_online_drift.py - Phase 17 (40 runs)")
     _add_para(doc, "  scripts/make_main_figure.py - Figure 1")
     _add_para(doc, "  scripts/make_article_docx.py - ce document et l'article")
     _add_para(doc, "Donnees :")
@@ -1384,7 +1425,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  data/sunspots.csv - SILSO monthly")
     _add_para(doc, "  data/nyc_taxi.csv - Numenta NAB")
     _add_para(doc, "Resultats :")
-    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16}/ - CSV + logs")
+    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17}/ - CSV + logs")
     _add_para(doc, "Figures :")
     _add_para(doc, "  docs/figures/main_result.{pdf,png}")
 
