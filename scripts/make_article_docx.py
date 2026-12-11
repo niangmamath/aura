@@ -260,8 +260,8 @@ def make_article(doc_path, data):
     # 3. Theoretical analysis (summary)
     _add_heading(doc, "3. Theoretical analysis", level=2)
     _add_para(doc,
-        "We summarize three propositions. Detailed derivations are provided as "
-        "supplementary material.")
+        "We summarize three propositions. Full derivations are given in "
+        "Appendix A.")
     _add_para(doc, "Proposition 1 (Jacobian decomposition).", bold=True)
     _add_para(doc,
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
@@ -737,6 +737,159 @@ def make_article(doc_path, data):
         "both a causal mechanism and an explicitly demarcated domain of "
         "validity: the controller is useful when, and only when, the training "
         "distribution contains non-stationarity for the network to exploit.")
+
+    # Appendix A - formal derivations
+    _add_heading(doc, "Appendix A. Formal derivations", level=2)
+    _add_para(doc,
+        "This appendix provides the derivations sketched in Section 3. "
+        "Throughout, h_t in R^H denotes the hidden state, x_t in R^d_x the input, "
+        "and m_t in R^H the slow memory trace. For brevity we treat m_t as a "
+        "slowly varying auxiliary state and analyse the Jacobian of the main "
+        "recurrence; the full block Jacobian including the (1-beta) m_{t-1} + "
+        "beta h_t channel yields the same operator-norm bound with the "
+        "additional block on m being a contraction of modulus (1-beta).")
+
+    _add_para(doc, "A.1 Proof of Proposition 1 (Jacobian decomposition).",
+              bold=True)
+    _add_para(doc,
+        "The recurrence h_t = tanh(g_t (W h_{t-1}) + U x_t + V m_{t-1}) is "
+        "differentiable in h_{t-1}. Let pre_t denote the pre-activation. By the "
+        "chain rule, the one-step Jacobian is")
+    _add_para(doc,
+        "    J_t := dh_t / dh_{t-1} = diag(tanh'(pre_t)) * (g_t W) = D_t * g_t * W,")
+    _add_para(doc,
+        "where D_t := diag(1 - tanh^2(pre_t)) in R^{H x H} is the diagonal "
+        "matrix of pointwise tanh derivatives, and g_t is a positive scalar. The "
+        "factorisation uses that scalar multiplication commutes with matrix "
+        "multiplication.")
+    _add_para(doc,
+        "Operator norm bound. For any compatible norm and in particular the "
+        "spectral (l2 -> l2) operator norm, submultiplicativity gives "
+        "||A B||_op <= ||A||_op ||B||_op, and scalars factor out: "
+        "||c M||_op = |c| ||M||_op. Applied to J_t = D_t * (g_t W):")
+    _add_para(doc,
+        "    ||J_t||_op <= ||D_t||_op * g_t * ||W||_op.")
+    _add_para(doc,
+        "Since D_t is diagonal with non-negative entries, "
+        "||D_t||_op = max_i |D_t|_{ii} = max_i (1 - tanh^2(pre_t,i)) in [0, 1]. "
+        "In particular ||D_t||_op <= 1, so a sufficient (one-step) contraction "
+        "condition is g_t * ||W||_op <= 1. Conversely, g_t * ||W||_op > 1 is "
+        "necessary but not sufficient for divergence, because D_t may actively "
+        "shrink the norm when the network saturates. This is the lever the "
+        "controller uses in Proposition 2. QED.")
+
+    _add_para(doc, "A.2 Proof sketch of Proposition 2 (self-stabilizing feedback).",
+              bold=True)
+    _add_para(doc,
+        "We analyse the closed-loop dynamics of the pair (g_t, s_t), where "
+        "s_t := ||y_{t-1} - y_{t-2}|| is the controller input (output volatility), "
+        "under the entropy rule")
+    _add_para(doc,
+        "    g_t = clip(g_{t-1} + eta * (s_t - ref), [g_min, g_max]).")
+    _add_para(doc,
+        "Assumption 1 (bounded activations). Since h_t = tanh(.) in [-1, 1]^H "
+        "and the readout is Lipschitz, there exists C_y < infinity with "
+        "||y_t||_2 <= C_y, hence s_t <= 2 C_y.")
+    _add_para(doc,
+        "Assumption 2 (regular response). There exists a continuous, "
+        "non-decreasing map phi : [g_min, g_max] -> [0, 2 C_y] such that the "
+        "stationary expected volatility given a fixed gain g satisfies "
+        "E[s_t | g] = phi(g). This holds under mild ergodicity of the input "
+        "driving process and the controlled recurrence.")
+    _add_para(doc,
+        "Assumption 3 (non-monotone response with a decreasing branch). phi is "
+        "continuously differentiable and non-monotone on [g_min, g_max]: for "
+        "small g, raising g raises volatility (phi'(g) > 0, unsaturated branch); "
+        "for large g, tanh saturates and raising g further reduces the amplitude "
+        "of the hidden-state oscillation, hence reduces s_t (phi'(g) < 0, "
+        "saturated branch). The two branches meet at an interior maximum "
+        "g_peak. Assume ref < phi(g_peak) so that phi(g) = ref has at least one "
+        "solution g* > g_peak on the saturated branch, with phi'(g*) < 0 and "
+        "|phi'(g*)| <= L for some L < infinity.")
+    _add_para(doc,
+        "Deterministic averaging. Replacing s_t by its conditional mean phi(g_t) "
+        "and ignoring clipping (locally in the interior of [g_min, g_max]), the "
+        "deterministic averaged recursion is")
+    _add_para(doc,
+        "    g_{t+1} = g_t + eta * (phi(g_t) - ref).")
+    _add_para(doc,
+        "At the saturated fixed point phi(g*) = ref, linearising with "
+        "delta_t := g_t - g* gives")
+    _add_para(doc,
+        "    delta_{t+1} = (1 + eta * phi'(g*)) * delta_t + O(delta_t^2).")
+    _add_para(doc,
+        "Since phi'(g*) < 0 by Assumption 3, the linear factor has modulus "
+        "|1 + eta * phi'(g*)| < 1 for any step size 0 < eta < 2/|phi'(g*)| "
+        "<= 2/L; the saturated fixed point g* is therefore locally "
+        "asymptotically stable. The other (unsaturated) fixed point on phi"
+        "'s increasing branch is unstable for the same reason, and the "
+        "clipping to [g_min, g_max] keeps the trajectory bounded.")
+    _add_para(doc,
+        "Saturation mechanism. The negative sign of phi'(g*) on the saturated "
+        "branch is the mechanism: by Proposition 1, raising g_t multiplies "
+        "pre_t in magnitude, so tanh saturates and D_t,ii = 1 - tanh^2(pre_t,i) "
+        "shrinks toward 0. Once the system operates past the saturation knee, "
+        "further gain increases damp - rather than amplify - the hidden-state "
+        "oscillations, so output volatility s_t decreases and brings g_t back "
+        "down. This is the self-stabilizing feedback.")
+    _add_para(doc,
+        "Edge-of-chaos interpretation. At the fixed point, by Proposition 1 and "
+        "Assumption 2, E[||D_t||_op] * g* * ||W||_op approaches the value for "
+        "which s_t stabilises at ref. Empirically (Sections 4.2, 4.3) this "
+        "value sits close to 1, corresponding to a maximum Lyapunov exponent "
+        "near zero (Proposition 3). We emphasize that this is a mean-field "
+        "characterisation, not a theorem on the stochastic system: the "
+        "stochastic process (g_t, s_t) converges to a stationary distribution "
+        "centred on (g*, ref) rather than a deterministic point. QED (sketch).")
+
+    _add_para(doc, "A.3 Derivation of Proposition 3 (mean-field Lyapunov exponent).",
+              bold=True)
+    _add_para(doc,
+        "The maximum Lyapunov exponent of the recurrence h_t = f(h_{t-1}, x_t) "
+        "is defined as")
+    _add_para(doc,
+        "    lambda_max = lim_{T -> inf} (1/T) * log ||J_T * J_{T-1} * ... * J_1||_op,")
+    _add_para(doc,
+        "whenever this limit exists. Under the ergodicity and integrability "
+        "conditions of the Furstenberg-Kesten theorem (Furstenberg and Kesten "
+        "1960; Oseledets 1968), the limit exists almost surely and is "
+        "deterministic.")
+    _add_para(doc,
+        "For AURAv2, J_t = D_t * g_t * W. We analyse the log of the operator "
+        "norm of the product. Submultiplicativity gives an upper bound:")
+    _add_para(doc,
+        "    log ||prod_{t=1}^T J_t||_op <= sum_{t=1}^T log ||D_t||_op + "
+        "sum_{t=1}^T log g_t + log ||W^T||_op.")
+    _add_para(doc,
+        "Dividing by T and taking T -> infinity, under ergodicity, the first "
+        "two time-averages converge to E[log ||D_t||_op] and E[log g_t] "
+        "respectively (by the Birkhoff ergodic theorem). The third term, "
+        "(1/T) log ||W^T||_op, converges to log rho(W) by Gelfand's formula.")
+    _add_para(doc,
+        "This yields the upper bound "
+        "lambda_max <= log rho(W) + E[log g_t] + E[log ||D_t||_op]. "
+        "For the mean-field approximation to be tight (replacing <= with ~=), "
+        "we need the directions along which the product grows to be approximately "
+        "aligned with the top singular directions of W at each step, and the "
+        "fluctuations of log ||D_t||_op and log g_t to be weakly correlated with "
+        "those directions. This is the standard mean-field assumption in the "
+        "analysis of random recurrent networks (Schoenholz et al. 2017; Chen "
+        "et al. 2018) and is what the proposition states.")
+    _add_para(doc,
+        "Controller as a shift operator. The controller acts only on the "
+        "distribution of g_t (directly) and on the distribution of D_t "
+        "(indirectly via the saturation feedback of Proposition 2). It does not "
+        "touch W. Hence it shifts lambda_max purely through the second and "
+        "third terms of the decomposition, as announced. QED.")
+    _add_para(doc,
+        "Remark. The upper bound of Proposition 3 can be strict: if the "
+        "sequence (D_t, W) is such that the top direction of the product "
+        "concentrates mass on coordinates where D_t,ii is systematically close "
+        "to 1 (unsaturated), the per-step amplification is higher than the "
+        "average ||D_t||_op would suggest. In practice we find the mean-field "
+        "approximation close to the Benettin two-trajectory estimator "
+        "(Section 4.2, Figure 1b), with a typical deviation under 0.05 nats "
+        "per step.")
 
     doc.save(doc_path)
     print(f"Written article : {doc_path}")
