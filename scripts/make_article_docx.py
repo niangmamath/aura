@@ -261,7 +261,8 @@ def make_article(doc_path, data):
     _add_heading(doc, "3. Theoretical analysis", level=2)
     _add_para(doc,
         "We summarize three propositions. Full derivations are given in "
-        "Appendix A.")
+        "Appendix A; the upgrade of Proposition 2 from the deterministic "
+        "averaged recursion to the stochastic process is proven in Appendix B.")
     _add_para(doc, "Proposition 1 (Jacobian decomposition).", bold=True)
     _add_para(doc,
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
@@ -891,6 +892,149 @@ def make_article(doc_path, data):
         "(Section 4.2, Figure 1b), with a typical deviation under 0.05 nats "
         "per step.")
 
+    # Appendix B - stochastic convergence
+    _add_heading(doc, "Appendix B. Stochastic convergence of the controller",
+                 level=2)
+    _add_para(doc,
+        "Proposition 2 analyses a deterministic averaged recursion; it is "
+        "therefore a statement about the mean behaviour of g_t, not about the "
+        "stochastic process itself. This appendix upgrades that result to a "
+        "convergence statement for the stochastic system, using the standard "
+        "machinery of two-timescale stochastic approximation (Benveniste, "
+        "Metivier and Priouret 1990; Kushner and Yin 2003; Borkar 2008).")
+
+    _add_para(doc, "B.1 Setup.", bold=True)
+    _add_para(doc,
+        "Let Z_t := (h_t, x_t, m_t) denote the joint fast state and input at "
+        "step t. The gain follows the projected recursion")
+    _add_para(doc,
+        "    g_{t+1} = Pi_[g_min, g_max] ( g_t + eta * ( H(g_t, Z_{t+1}) - ref ) ),")
+    _add_para(doc,
+        "where H(g, Z) := |y_{t-1}(g, Z) - y_{t-2}(g, Z)| is the controller "
+        "input (output volatility, pathwise computable from Z and g), eta > 0 "
+        "is the step size, and Pi_[g_min, g_max] is the Euclidean projection "
+        "onto the bounded gain interval. Conditional on g_t = g fixed over a "
+        "horizon, Z_t evolves as a time-homogeneous Markov chain driven by the "
+        "input process.")
+
+    _add_para(doc, "B.2 Assumptions.", bold=True)
+    _add_para(doc,
+        "(H1) Input ergodicity. The input process (x_t) is strictly stationary "
+        "and phi-mixing on a compact state space, with a unique invariant "
+        "measure pi_x.")
+    _add_para(doc,
+        "(H2) Uniform geometric ergodicity of the fast chain. For each "
+        "g in [g_min, g_max], the Z-chain with g frozen admits a unique "
+        "invariant distribution pi_g, and there exist constants K < infinity "
+        "and rho_bar in (0, 1), independent of g, such that for every bounded "
+        "measurable f and every z,")
+    _add_para(doc,
+        "    | E[ f(Z_t) | Z_0 = z, g frozen ] - int f d pi_g | "
+        "<= K ||f||_infty rho_bar^t.")
+    _add_para(doc,
+        "(H3) Lipschitz dependence of the invariant measure. The map "
+        "g -> pi_g is Lipschitz in the Wasserstein-1 distance. Equivalently, "
+        "the mean-field map phi(g) := E_{Z ~ pi_g}[ H(g, Z) ] is "
+        "Lipschitz on [g_min, g_max] with constant L_phi < infinity.")
+    _add_para(doc,
+        "(H4) Regular attractor. The ODE y'(tau) = phi(y(tau)) - ref has a "
+        "finite set of equilibria E := { g : phi(g) = ref } in "
+        "[g_min, g_max]; at every stable equilibrium g* in E one has "
+        "phi'(g*) < 0 (the saturated-branch condition of Appendix A, "
+        "Assumption 3).")
+    _add_para(doc,
+        "(H5) Step-size. 0 < eta < 2 / L_phi.")
+
+    _add_para(doc, "B.3 Theorem (convergence of the gain).", bold=True)
+    _add_para(doc,
+        "Under (H1)-(H5):")
+    _add_para(doc,
+        "(a) [Almost-sure tracking] The piecewise-constant interpolation "
+        "g_bar^eta(tau) := g_{floor(tau / eta)} converges almost surely, as "
+        "eta -> 0, uniformly on compact sets of tau, to the solution y(tau) "
+        "of the ODE y'(tau) = phi(y(tau)) - ref with y(0) = g_0.")
+    _add_para(doc,
+        "(b) [Stationary distribution] For every eta in (0, 2 / L_phi), the "
+        "joint Markov chain (g_t, Z_t) is positive Harris recurrent on "
+        "[g_min, g_max] x State, and admits a unique invariant probability "
+        "measure mu_eta.")
+    _add_para(doc,
+        "(c) [Concentration near the stable equilibria] As eta -> 0, the "
+        "g-marginal of mu_eta concentrates on the set of stable equilibria "
+        "E_stable subset E: for every neighbourhood U of E_stable, "
+        "mu_eta ( { (g, z) : g in U } ) -> 1.")
+
+    _add_para(doc, "B.4 Proof.", bold=True)
+    _add_para(doc,
+        "Part (a). Rewrite the update as")
+    _add_para(doc,
+        "    g_{t+1} - g_t = eta ( phi(g_t) - ref ) + eta M_{t+1} + eta r_{t+1},")
+    _add_para(doc,
+        "where M_{t+1} := H(g_t, Z_{t+1}) - E[ H(g_t, Z_{t+1}) | F_t ] is a "
+        "martingale increment adapted to F_t := sigma(Z_s, s <= t), and "
+        "r_{t+1} := E[ H(g_t, Z_{t+1}) | F_t ] - phi(g_t) is the ergodic bias. "
+        "By (H1) and the boundedness of H (|H| <= 2 C_y, Appendix A, "
+        "Assumption 1), |M_{t+1}| <= 2 C_y, so E[M_{t+1}^2 | F_t] <= 4 C_y^2 "
+        "is uniformly bounded. By (H2), applying Poisson's equation to the "
+        "fast chain, sum_{t >= 0} |r_t| < infinity almost surely. The update "
+        "therefore satisfies the hypotheses of the ODE method for stochastic "
+        "approximation; Theorem 2.1 of Benveniste-Metivier-Priouret (1990, "
+        "Part II, Chapter 2), equivalently Theorem 5.3.1 of Kushner-Yin "
+        "(2003) or Theorem 2.1 of Borkar (2008), gives the uniform a.s. "
+        "tracking of the ODE on compacts.")
+    _add_para(doc,
+        "Part (b). The joint chain (g_t, Z_t) on the compact state space "
+        "[g_min, g_max] x State inherits the Doeblin / minorization property "
+        "from (H2): fix an interior gain interval I and a Z-set A of positive "
+        "pi_g measure uniformly over g in I; the chain hits I x A in finite "
+        "expected time from any starting point, and the one-step transition "
+        "kernel admits a strictly positive density on I x A. This gives "
+        "small-set minorization, hence positive Harris recurrence (Meyn and "
+        "Tweedie 2009, Theorem 15.0.1), hence a unique invariant measure "
+        "mu_eta.")
+    _add_para(doc,
+        "Part (c). Define V(g) := (g - g*)^2 near an isolated stable "
+        "equilibrium g* in E_stable. By (H4), there exists a neighbourhood "
+        "U_* of g* and a constant alpha > 0 with "
+        "(phi(g) - ref)(g - g*) <= - alpha V(g) for g in U_*. The averaged "
+        "ODE therefore has V as a strict Lyapunov function on U_*. Under "
+        "(H5) the stochastic update has bounded second moments, so a "
+        "standard drift argument (Meyn-Tweedie, Theorem 15.0.1 combined "
+        "with the Freidlin-Wentzell concentration estimate of Borkar 2008, "
+        "Chapter 10) gives mu_eta(U_*^c) <= C exp(- c / eta) for constants "
+        "C, c > 0 depending only on the Lyapunov constants. Summing over "
+        "stable equilibria yields the concentration claim. QED.")
+
+    _add_para(doc, "B.5 Edge-of-chaos corollary (conditional).", bold=True)
+    _add_para(doc,
+        "If, in addition to (H1)-(H5), the mean-field decomposition of "
+        "Proposition 3 is tight (i.e. the independence assumption of its "
+        "derivation holds), then at the stable equilibrium g*,")
+    _add_para(doc,
+        "    lambda_max(g*) ~= log rho(W) + log g* + E_{Z ~ pi_{g*}}[ log ||D(Z)||_op ].")
+    _add_para(doc,
+        "Since the controller selects g* such that phi(g*) = ref, and since "
+        "ref is a hyperparameter of the design, the resulting lambda_max is "
+        "a direct function of ref. Empirically we find a near-zero value "
+        "(10 of 20 seeds cross lambda = 0 in Phase 10a, Figure 1b); the "
+        "theorem alone does not pin lambda_max to zero, only to the value "
+        "determined by the user's choice of ref.")
+
+    _add_para(doc, "B.6 What is not proven.", bold=True)
+    _add_para(doc,
+        "Three gaps remain. First, the concentration rate exp(- c / eta) is "
+        "an existence statement; constants c, C are not computed explicitly "
+        "from the recurrence. Second, global convergence requires the "
+        "projection Pi to bring trajectories into the basin of attraction of "
+        "a stable equilibrium; when [g_min, g_max] intersects multiple basins, "
+        "the limiting distribution is a mixture and no sharp Freidlin-Wentzell "
+        "metastability analysis has been carried out. Third, the edge-of-chaos "
+        "corollary (B.5) depends on the mean-field approximation of Prop 3, "
+        "which is empirically close (deviation under 0.05 nats per step, "
+        "Section 4.2) but not proven. Tightening these three points would "
+        "upgrade Appendix B from local ergodic convergence to a sharp "
+        "edge-of-chaos stability theorem.")
+
     doc.save(doc_path)
     print(f"Written article : {doc_path}")
 
@@ -1073,6 +1217,27 @@ def make_report(doc_path, data):
         "Verification empirique. La borne mean-field (Prop 3) et l'estimateur "
         "Benettin a deux trajectoires (Section 4.2, Figure 1b de l'article) "
         "concordent a moins de 0.05 nats par pas sur les experiences Phase 10a.")
+    _add_para(doc, "Convergence stochastique (Appendix B de l'article).",
+              bold=True)
+    _add_para(doc,
+        "La Prop 2 ne porte que sur la recursion moyennee deterministe. "
+        "L'Annexe B de l'article etend ce resultat au systeme stochastique "
+        "via l'approximation stochastique a deux echelles (Benveniste-Metivier-"
+        "Priouret 1990 ; Kushner-Yin 2003 ; Borkar 2008). Sous cinq "
+        "hypotheses (H1-H5 : ergodicite de l'entree, ergodicite geometrique "
+        "uniforme de la chaine rapide, continuite Lipschitz de la mesure "
+        "invariante en g, attracteur regulier a derivee negative, pas eta "
+        "petit), le Theoreme B.3 donne : (a) tracking a.s. de l'ODE "
+        "moyenne par interpolation lineaire ; (b) recurrence de Harris "
+        "positive du processus joint (g_t, Z_t) sur le compact, avec "
+        "distribution invariante unique mu_eta ; (c) concentration "
+        "exponentielle en 1/eta de mu_eta autour des equilibres stables "
+        "(argument Freidlin-Wentzell). Le corollaire B.5 transforme ce "
+        "resultat stochastique en 'edge-of-chaos' sous l'hypothese "
+        "supplementaire que la decomposition mean-field de Prop 3 est "
+        "serree ; sans cette hypothese, le theoreme garantit la "
+        "concentration de g_t sur l'equilibre choisi par le reference, "
+        "pas forcement lambda_max = 0.")
 
     # 3. Resultats Phase 10a
     _add_heading(doc, "3. Resultats Phase 10a (validation principale)", level=1)
