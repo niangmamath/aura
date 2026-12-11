@@ -259,7 +259,8 @@ def make_article(doc_path, data):
     # 3. Theoretical analysis (summary)
     _add_heading(doc, "3. Theoretical analysis", level=2)
     _add_para(doc,
-        "A full derivation is given in Appendix A. We summarize three propositions.")
+        "We summarize three propositions; full derivations are available in the "
+        "companion technical report (AURA_rapport.docx).")
     _add_para(doc, "Proposition 1 (Jacobian decomposition).", bold=True)
     _add_para(doc,
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
@@ -581,8 +582,9 @@ def make_article(doc_path, data):
         "alone or of the joint train-test distribution.")
     _add_para(doc,
         "Third, real-data evaluation covers four quasi-periodic benchmarks "
-        "(ETTh1, ETTh2, ETTm1, SILSO sunspots) at a single horizon (96 steps). "
-        "Standard ETT benchmarks additionally test horizons 192, 336, 720; "
+        "(ETTh1, ETTh2, ETTm1, SILSO sunspots) with a single training window "
+        "of 96 steps and auto-regressive evaluation at horizon 100. "
+        "Standard ETT benchmarks additionally test longer horizons (192, 336, 720); "
         "it remains possible that non-stationarity at longer horizons would "
         "change the picture. We did not run those out of compute budget.")
     _add_para(doc,
