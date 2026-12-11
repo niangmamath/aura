@@ -260,8 +260,8 @@ def make_article(doc_path, data):
     # 3. Theoretical analysis (summary)
     _add_heading(doc, "3. Theoretical analysis", level=2)
     _add_para(doc,
-        "We summarize three propositions; full derivations are available in the "
-        "companion technical report (AURA_rapport.docx).")
+        "We summarize three propositions. Detailed derivations are provided as "
+        "supplementary material.")
     _add_para(doc, "Proposition 1 (Jacobian decomposition).", bold=True)
     _add_para(doc,
         "The one-step Jacobian of the hidden dynamics is J_t = D_t * g_t * W, where "
@@ -533,10 +533,17 @@ def make_article(doc_path, data):
 
     _add_heading(doc, "4.7 Real-world data: an honest negative result", level=3)
     _add_para(doc,
-        "We evaluate AURAv2 on the ETTh1 Oil Temperature benchmark (Zhou et al. 2021), "
-        "a standard time-series forecasting dataset. Training window = 96; "
-        "evaluation metric is auto-regressive RMSE at horizon 100 (RMSE_100), "
-        "consistent with Section 4.1.")
+        "We evaluate AURAv2 on the ETTh1 Oil Temperature benchmark (Zhou et al. "
+        "2021), a standard time-series forecasting dataset. Training window = 96, "
+        "which matches the Informer convention. We deliberately keep the same "
+        "evaluation metric as on the synthetic benchmarks (auto-regressive RMSE "
+        "at horizon 100, RMSE_100, see Section 4.1) rather than the standard "
+        "ETT fixed-horizon errors at 96 / 192 / 336 / 720. This single metric "
+        "across synthetic and real data makes the comparison with Section 4.3 "
+        "internally consistent; the standard longer horizons are discussed as a "
+        "limitation in Section 5. The ETTh1 series has 17,420 hourly points, so "
+        "an auto-regressive rollout of 100 steps covers roughly four daily "
+        "cycles and is well within the available range.")
     p10b = data["p10b_agg"]
     rows4 = []
     for _, r in p10b.iterrows():
@@ -568,6 +575,16 @@ def make_article(doc_path, data):
         "representational advantage. This is a clear scope limit, not a hidden "
         "failure: the controller helps when the data itself has non-stationary "
         "structure the adaptive gain can exploit.")
+    _add_para(doc,
+        "Scope of evaluated controllers. Of the eight controllers defined in "
+        "Section 2, the empirical results below (and throughout Sections 4.2-"
+        "4.7) focus on fixed, entropy, hybrid, random (causal ablation of "
+        "entropy) and ratio (per-dataset tuning sweep on ETTm1). The novelty "
+        "and error controllers are early designs that were dominated by hybrid "
+        "in preliminary runs and are kept in the taxonomy for completeness. "
+        "The uncertainty controller requires a probabilistic head and is "
+        "introduced only as a natural extension point; a systematic evaluation "
+        "is deferred to future work.")
 
     # 5. Limitations
     _add_heading(doc, "5. Limitations", level=2)
