@@ -598,8 +598,10 @@ def make_article(doc_path, data):
     _add_heading(doc, "6. Related work", level=2)
     _add_para(doc,
         "Edge-of-chaos as a computational regime in recurrent systems is a long-"
-        "standing idea (Langton 1990; Bertschinger and Natschlager 2004; "
-        "Boedecker et al. 2012). Echo State Networks (Jaeger 2001) fix W at rho "
+        "standing idea (Langton, Physica D 1990; Bertschinger and Natschlager, "
+        "Neural Computation 16(7), 2004; Boedecker, Obst, Lizier, Mayer and Asada, "
+        "Theory in Biosciences 131, 205-213, 2012). Echo State Networks (Jaeger, "
+        "GMD Technical Report 148, 2001) fix W at rho "
         "slightly below 1 and train only a linear readout, deliberately staying "
         "contractive; AURAv2 differs by initialising above stability (rho ~= 1.1 "
         "to 1.3) and training W end-to-end under BPTT, with gain control keeping "
@@ -633,8 +635,9 @@ def make_article(doc_path, data):
 
     _add_para(doc, "Neuromodulated low-rank RNNs.", bold=True)
     _add_para(doc,
-        "Shine et al. (Structured flexibility in recurrent neural networks via "
-        "neuromodulation, NeurIPS 2024) implement neuromodulation by an auxiliary "
+        "Costacurta, Bhandarkar, Zoltowski and Linderman (Structured flexibility "
+        "in recurrent neural networks via neuromodulation, NeurIPS 2024) implement "
+        "neuromodulation by an auxiliary "
         "RNN that outputs a sigmoid K-vector rescaling the rank-1 components of a "
         "low-rank recurrent matrix. The modulator is driven by the external task "
         "input (plus state feedback in one variant) and is trained end-to-end by "
@@ -645,8 +648,9 @@ def make_article(doc_path, data):
 
     _add_para(doc, "Learnable per-neuron gain inside BPTT.", bold=True)
     _add_para(doc,
-        "Geadah et al. (Advantages of biologically-inspired adaptive neural "
-        "activation in RNNs during learning, arXiv:2006.12253, 2020) parametrise "
+        "Geadah, Kerg, Horoi, Wolf and Lajoie (Advantages of biologically-inspired "
+        "adaptive neural activation in RNNs during learning, arXiv:2006.12253, "
+        "2020) parametrise "
         "the activation as gamma(x; n, s) with trainable gain n and saturation s, "
         "optimised by autograd alongside W. On the Copy task they observe that "
         "'Lyapunov exponents are kept close to zero in the case of homogeneous "
@@ -659,7 +663,8 @@ def make_article(doc_path, data):
 
     _add_para(doc, "Gradient flossing.", bold=True)
     _add_para(doc,
-        "Engelken et al. (Gradient flossing, NeurIPS 2023) add a regulariser "
+        "Engelken (Gradient flossing: improving gradient descent through dynamic "
+        "control of Jacobians, NeurIPS 2023; arXiv:2312.17306) adds a regulariser "
         "that pushes one or more Lyapunov exponents toward a target, estimated "
         "differentiably via QR decomposition of the Jacobians. Target and "
         "mechanism are both gradient-based and applied at training time only. "
