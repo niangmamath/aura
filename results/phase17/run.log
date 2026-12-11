@@ -1,1 +1,46 @@
     regime_switch_late |   fixed s 1 | mse=3.204e-03 | h100=1.570 | lam=+0.0008 | gain=1.20+/-0.00 | 185.5s
+    regime_switch_late |   fixed s 2 | mse=1.846e-03 | h100=1.181 | lam=-0.0043 | gain=1.20+/-0.00 | 258.5s
+    regime_switch_late |   fixed s 3 | mse=1.814e-03 | h100=1.119 | lam=-0.0034 | gain=1.20+/-0.00 | 175.8s
+    regime_switch_late |   fixed s 4 | mse=3.820e-03 | h100=1.664 | lam=+0.0054 | gain=1.20+/-0.00 | 208.4s
+    regime_switch_late |   fixed s 5 | mse=4.963e-03 | h100=1.414 | lam=+0.0008 | gain=1.20+/-0.00 | 197.2s
+    regime_switch_late |   fixed s 6 | mse=1.438e-03 | h100=2.150 | lam=+0.0134 | gain=1.20+/-0.00 | 200.7s
+    regime_switch_late |   fixed s 7 | mse=1.319e-03 | h100=1.607 | lam=+0.0007 | gain=1.20+/-0.00 | 198.2s
+    regime_switch_late |   fixed s 8 | mse=1.767e-03 | h100=1.676 | lam=+0.0147 | gain=1.20+/-0.00 | 194.3s
+    regime_switch_late |   fixed s 9 | mse=2.309e-03 | h100=1.356 | lam=+0.0050 | gain=1.20+/-0.00 | 187.4s
+    regime_switch_late |   fixed s10 | mse=1.196e-03 | h100=0.855 | lam=-0.0010 | gain=1.20+/-0.00 | 197.2s
+    regime_switch_late | entropy s 1 | mse=2.616e-03 | h100=1.317 | lam=+0.0170 | gain=1.20+/-0.00 | 186.0s
+    regime_switch_late | entropy s 2 | mse=1.281e-03 | h100=1.756 | lam=-0.0000 | gain=1.20+/-0.00 | 210.7s
+    regime_switch_late | entropy s 3 | mse=1.606e-03 | h100=1.710 | lam=+0.0109 | gain=1.20+/-0.00 | 218.7s
+    regime_switch_late | entropy s 4 | mse=4.099e-03 | h100=1.575 | lam=+0.0168 | gain=1.20+/-0.00 | 227.1s
+    regime_switch_late | entropy s 5 | mse=6.529e-03 | h100=1.518 | lam=+0.0277 | gain=1.20+/-0.00 | 141.7s
+    regime_switch_late | entropy s 6 | mse=1.667e-03 | h100=1.701 | lam=+0.0174 | gain=1.20+/-0.01 | 241.2s
+    regime_switch_late | entropy s 7 | mse=1.460e-03 | h100=1.804 | lam=+0.0040 | gain=1.20+/-0.00 | 240.4s
+    regime_switch_late | entropy s 8 | mse=2.350e-03 | h100=1.820 | lam=+0.0121 | gain=1.20+/-0.00 | 233.0s
+    regime_switch_late | entropy s 9 | mse=1.543e-03 | h100=1.740 | lam=+0.0137 | gain=1.20+/-0.00 | 220.7s
+    regime_switch_late | entropy s10 | mse=1.427e-03 | h100=2.592 | lam=+0.0011 | gain=1.20+/-0.00 | 205.0s
+             sinusoids |   fixed s 1 | mse=2.817e-04 | h100=1.375 | lam=+0.0171 | gain=1.20+/-0.00 | 217.6s
+             sinusoids |   fixed s 2 | mse=3.146e-04 | h100=1.569 | lam=+0.0121 | gain=1.20+/-0.00 | 206.7s
+             sinusoids |   fixed s 3 | mse=2.650e-04 | h100=1.627 | lam=+0.0160 | gain=1.20+/-0.00 | 212.3s
+             sinusoids |   fixed s 4 | mse=2.907e-04 | h100=1.597 | lam=+0.0266 | gain=1.20+/-0.00 | 209.5s
+             sinusoids |   fixed s 5 | mse=3.174e-04 | h100=1.613 | lam=+0.0350 | gain=1.20+/-0.00 | 209.3s
+             sinusoids |   fixed s 6 | mse=3.157e-04 | h100=1.639 | lam=+0.0081 | gain=1.20+/-0.00 | 192.1s
+             sinusoids |   fixed s 7 | mse=2.825e-04 | h100=1.619 | lam=+0.0043 | gain=1.20+/-0.00 | 210.8s
+             sinusoids |   fixed s 8 | mse=2.972e-04 | h100=1.389 | lam=+0.0181 | gain=1.20+/-0.00 | 210.2s
+             sinusoids |   fixed s 9 | mse=3.100e-04 | h100=1.632 | lam=+0.0255 | gain=1.20+/-0.00 | 211.8s
+             sinusoids |   fixed s10 | mse=2.766e-04 | h100=1.393 | lam=+0.0161 | gain=1.20+/-0.00 | 210.0s
+             sinusoids | entropy s 1 | mse=2.989e-04 | h100=1.649 | lam=+0.0185 | gain=1.18+/-0.02 | 3774.7s
+             sinusoids | entropy s 2 | mse=3.095e-04 | h100=1.464 | lam=+0.0121 | gain=1.18+/-0.02 | 229.5s
+             sinusoids | entropy s 3 | mse=2.908e-04 | h100=1.824 | lam=+0.0059 | gain=1.18+/-0.02 | 204.9s
+             sinusoids | entropy s 4 | mse=3.276e-04 | h100=1.974 | lam=+0.0235 | gain=1.18+/-0.02 | 204.9s
+             sinusoids | entropy s 5 | mse=4.185e-04 | h100=1.449 | lam=+0.0245 | gain=1.18+/-0.02 | 206.8s
+             sinusoids | entropy s 6 | mse=4.836e-04 | h100=1.892 | lam=+0.0126 | gain=1.18+/-0.02 | 140.0s
+             sinusoids | entropy s 7 | mse=3.123e-04 | h100=1.447 | lam=+0.0131 | gain=1.18+/-0.02 | 205.9s
+             sinusoids | entropy s 8 | mse=3.080e-04 | h100=1.966 | lam=+0.0195 | gain=1.18+/-0.02 | 211.1s
+             sinusoids | entropy s 9 | mse=3.310e-04 | h100=1.617 | lam=+0.0382 | gain=1.18+/-0.02 | 229.8s
+             sinusoids | entropy s10 | mse=2.810e-04 | h100=2.270 | lam=+0.0156 | gain=1.18+/-0.02 | 205.0s
+
+=== Phase 17 verdict (unilateral fixed - entropy) ===
+  DRIFT      regime_switch_late | fixed=1.459 entropy=1.753 | Delta=-0.294 d=-0.85 p=0.0290
+  CTRL                sinusoids | fixed=1.545 entropy=1.755 | Delta=-0.210 d=-1.00 p=0.0129
+
+TOTAL : 11830s

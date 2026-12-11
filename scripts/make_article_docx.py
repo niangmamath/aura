@@ -115,7 +115,8 @@ def load_data():
                  ("p14", "phase14/phase14_raw.csv"),
                  ("p15", "phase15/phase15_raw.csv"),
                  ("p15b", "phase15bis/phase15bis_raw.csv"),
-                 ("p16", "phase16/phase16_raw.csv")]:
+                 ("p16", "phase16/phase16_raw.csv"),
+                 ("p17", "phase17/phase17_raw.csv")]:
         path = RESULTS / p
         d[k] = pd.read_csv(path) if path.exists() else None
     return d
@@ -426,7 +427,55 @@ def make_article(doc_path, data):
             "The benefit therefore generalizes across discrete, continuous and "
             "chaotic forms of non-stationarity.")
 
-    _add_heading(doc, "4.6 Real-world data: an honest negative result", level=3)
+    # 4.6 Phase 17 - training-time non-stationarity is necessary
+    if data["p17"] is not None:
+        _add_heading(doc, "4.6 Scope: training-time non-stationarity is necessary", level=3)
+        _add_para(doc,
+            "A critical question is whether the entropy controller only helps when "
+            "the training distribution itself contains non-stationarity, or whether "
+            "it also provides online adaptation to unseen test-time distribution "
+            "shifts. We isolate this with two experiments at identical settings "
+            "(rho_init = 1.3, W trainable, n = 10 seeds):")
+        _add_para(doc,
+            "  - regime_switch_late: the frequency switch occurs at 85 percent of the "
+            "series, so the training set (0 - 70 percent) and validation set (70 - 85 percent) "
+            "are entirely stationary at f = 0.3. The test set (85 - 100 percent) is a "
+            "regime (f = 0.9) the model has never seen.")
+        _add_para(doc,
+            "  - sinusoids: a stationary sum of three incommensurable sinusoids. "
+            "Train, val and test are all stationary. This is a control condition.")
+        p17 = data["p17"]
+        rows = []
+        for task in ("regime_switch_late", "sinusoids"):
+            af = p17[(p17.task == task) & (p17.controller == "fixed")]["auto_rmse_h100"].to_numpy()
+            ae = p17[(p17.task == task) & (p17.controller == "entropy")]["auto_rmse_h100"].to_numpy()
+            if len(af) == 0 or len(ae) == 0: continue
+            w = _welch(af, ae)
+            rows.append([task, f"{af.mean():.3f}", f"{ae.mean():.3f}",
+                         f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.4f}"])
+        _add_para(doc, "Table 6. Phase 17 - stationary training, n = 10. Note that signs "
+                       "reverse compared to Table 5: entropy is now worse.", bold=True)
+        _add_table(doc, ["Task", "fixed h100", "entropy h100", "Delta", "Cohen d", "p"],
+                   rows, widths=[1.7, 1.1, 1.3, 0.8, 0.8, 0.8])
+        _add_para(doc,
+            "On both conditions, entropy is SIGNIFICANTLY WORSE than fixed "
+            "(d = -0.85 and d = -1.00, large effect sizes in the harmful "
+            "direction). When training is stationary, the entropy controller "
+            "degrades performance - even on a stationary test. This is not an "
+            "artifact of small samples: the effect sizes are comparable in "
+            "magnitude to those seen in Sections 4.3 and 4.5, but opposite in "
+            "sign.")
+        _add_para(doc,
+            "Combined with Sections 4.3 and 4.5, we have now measured three of "
+            "the four cells of the training x test (stationary x non-stationary) "
+            "grid, and the pattern is unambiguous: non-stationarity in the "
+            "training distribution is a necessary condition for the entropy "
+            "controller to help. The intuitive 'online drift adaptation' claim "
+            "- that the detached controller allows cost-free test-time "
+            "adaptation to unseen regimes - is directly refuted by the "
+            "regime_switch_late result.")
+
+    _add_heading(doc, "4.7 Real-world data: an honest negative result", level=3)
     _add_para(doc,
         "We evaluate AURAv2 on the ETTh1 Oil Temperature benchmark (Zhou et al. 2021), "
         "a standard time-series forecasting dataset. Window = 96, horizon = 96.")
@@ -502,11 +551,15 @@ def make_article(doc_path, data):
         "The effect generalizes across four distinct synthetic non-stationary "
         "regimes (Section 4.5, Phase 16): entropy beats fixed in direction on "
         "all four tasks (discrete, continuous and chaotic forms of "
-        "non-stationarity), reaching significance on two. The mechanism does not "
-        "generalize to the quasi-periodic ETT and sunspots benchmarks we tested, "
-        "where simple contractive baselines remain preferable. We view this as a "
-        "well-scoped positive result: controllable chaos is useful when the data "
-        "itself has non-stationary structure to exploit.")
+        "non-stationarity), reaching significance on two. A scope-isolation "
+        "experiment (Section 4.6, Phase 17) shows that non-stationarity in the "
+        "training distribution is a necessary condition for the benefit: with "
+        "stationary training, entropy is significantly worse than fixed (d = "
+        "-0.85 to -1.00). The mechanism does not generalize to the quasi-periodic "
+        "ETT and sunspots benchmarks either (Section 4.7). We view this as a "
+        "well-scoped positive result: the controller is useful when, and only "
+        "when, the training distribution itself contains non-stationarity for "
+        "the network to exploit.")
 
     doc.save(doc_path)
     print(f"Written article : {doc_path}")
@@ -525,7 +578,7 @@ def make_report(doc_path, data):
     r.bold = True; r.font.size = Pt(18); r.font.name = "Calibri"
     sub = doc.add_paragraph()
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = sub.add_run("Phases 1 a 16 - Decembre 2026")
+    r = sub.add_run("Phases 1 a 17 - Decembre 2026")
     r.italic = True; r.font.size = Pt(11); r.font.name = "Calibri"
 
     # Resume executif
@@ -552,6 +605,11 @@ def make_report(doc_path, data):
         "(regime_switch_3, chirp, lorenz_drift). Entropy > fixed en direction sur "
         "4/4 taches, 2/4 significatives. La these generalise au-dela de "
         "regime_switch.")
+    _add_para(doc,
+        "  - Phase 17 : scope. Train stationnaire + test regime nouveau : entropy "
+        "PIRE (d=-0.85). Train+test stationnaires : entropy PIRE (d=-1.00). "
+        "Non-stat d'entrainement NECESSAIRE pour le benefice. Refute l'idee "
+        "d'adaptation online cost-free.")
     _add_para(doc,
         "  - Phases 10b/13/14/15 : 4 datasets reels (ETTh1, ETTh2, ETTm1, Sunspots). "
         "Aucun benefice detecte, meme avec tuning. Scope limit : controle "
@@ -624,6 +682,11 @@ def make_report(doc_path, data):
          "80 runs sur 4 taches non-stationnaires. 4/4 taches : entropy > fixed en "
          "direction. 2/4 significatives (regime_switch_3 p=0.050, lorenz_drift "
          "p=0.024, d=0.88). La these se generalise."),
+        ("Phase 17 (2026-12-11)", "Scope : non-stat d'entrainement necessaire",
+         "40 runs. Train stationnaire + test regime nouveau : entropy PIRE "
+         "(d=-0.85, p=0.029). Train + test stationnaires : entropy PIRE "
+         "(d=-1.00, p=0.013). Refute l'adaptation online magique et isole "
+         "la condition : non-stat d'entrainement necessaire."),
     ]
     rows = [[p, title, desc] for (p, title, desc) in phases]
     _add_table(doc, ["Phase", "Titre", "Resume"], rows,
@@ -812,6 +875,56 @@ def make_report(doc_path, data):
             "  - Interpretation : la these 'entropy aide quand il y a de la "
             "non-stationnarite a exploiter' est robuste a travers trois formes "
             "distinctes (discrete, continue, chaotique).")
+
+    # 4quater - Phase 17 scope
+    if data["p17"] is not None:
+        _add_heading(doc, "4quater. Scope Phase 17 - non-stat d'entrainement necessaire", level=1)
+        _add_para(doc,
+            "Question : le benefice d'entropy depend-il de la non-stat au train, "
+            "au test, ou des deux ? Phase 17 isole le cas 'train stationnaire'.")
+        _add_para(doc,
+            "Setup : 2 taches x 2 controleurs x 10 seeds = 40 runs. "
+            "regime_switch_late : switch de frequence tardif (85 pct) donc train + val "
+            "voient uniquement f=0.3, test uniquement f=0.9 jamais vu. "
+            "sinusoids : 3 sinus incommensurables, parfaitement stationnaire partout "
+            "(controle).")
+        p17 = data["p17"]
+        rows = []
+        for task in ("regime_switch_late", "sinusoids"):
+            af = p17[(p17.task == task) & (p17.controller == "fixed")]["auto_rmse_h100"].to_numpy()
+            ae = p17[(p17.task == task) & (p17.controller == "entropy")]["auto_rmse_h100"].to_numpy()
+            if len(af) == 0 or len(ae) == 0: continue
+            w = _welch(af, ae)
+            gf = p17[(p17.task == task) & (p17.controller == "fixed")]["gain_mean"].to_numpy()
+            ge = p17[(p17.task == task) & (p17.controller == "entropy")]["gain_mean"].to_numpy()
+            rows.append([task, f"{af.mean():.3f}+/-{af.std(ddof=1):.3f}",
+                         f"{ae.mean():.3f}+/-{ae.std(ddof=1):.3f}",
+                         f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.4f}",
+                         f"{gf.mean():.2f}/{ge.mean():.2f}"])
+        _add_para(doc, "Table 4quater.1 - Phase 17 (h100, n=10). Attention : "
+                       "Delta NEGATIF et grand => entropy est significativement PIRE.", bold=True)
+        _add_table(doc, ["Tache", "fixed h100", "entropy h100", "Delta", "d", "p", "gain f/e"],
+                   rows, widths=[1.5, 1.4, 1.4, 0.8, 0.6, 0.7, 0.8])
+        _add_para(doc, "Interpretation :", bold=True)
+        _add_para(doc,
+            "  - Les DEUX conditions 'train stationnaire' donnent entropy significativement "
+            "pire (d=-0.85 et d=-1.00). L'effet est grand, dans la MAUVAISE direction.")
+        _add_para(doc,
+            "  - Combine avec Phases 12/16 (train+test non-stat : entropy WINS) et les "
+            "donnees reelles quasi-periodiques (13/14/15 : entropy fait match nul) : "
+            "la variable critique est la non-stat d'entrainement.")
+        _add_para(doc,
+            "  - Grille train x test (stat x non-stat) : 3 cases sur 4 mesurees, "
+            "cellule manquante = train non-stat + test stat, non testee. "
+            "Pattern coherent avec 'non-stat au train necessaire'.")
+        _add_para(doc,
+            "  - Mecanisme probable : entraine sur stationnaire, le controleur apprend "
+            "a bouger le gain en reaction au bruit, produisant des oscillations "
+            "parasites qui degradent la memoire long-horizon.")
+        _add_para(doc,
+            "  - Consequence sur la claim 'drift online sans retrain' : "
+            "REFUTEE. Un modele entraine sur f=0.3 pur, deploye sur f=0.9, se degrade "
+            "- ET le controleur entropy aggrave la degradation (pas la compense).")
 
     # 5. ETTh1 + datasets reels (13, 14, 15)
     _add_heading(doc, "5. Resultats sur donnees reelles", level=1)
