@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "AURA - Adaptive Unstable-Recurrent Architecture"
+abstract: >
+  A recurrent neural network with a detached, non-differentiable gain controller
+  that drives the dynamics toward the edge of chaos. The entropy-based controller
+  significantly improves long-horizon forecasting on synthetic non-stationary
+  signals; a causal ablation isolates the role of the informative signal versus
+  mere gain stochasticity.
+authors:
+  - family-names: "Niang"
+    given-names: "Mamath"
+repository-code: "https://github.com/niangmamath/aura"
+version: "0.1.0"
+date-released: "2026-12-11"
+license: MIT
+keywords:
+  - recurrent neural networks
+  - edge of chaos
+  - non-stationary time series
+  - adaptive control
+  - Lyapunov exponent

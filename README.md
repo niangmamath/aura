@@ -9,6 +9,46 @@ publiée.** Ne pas présenter AURA comme une AGI ni comme une architecture supé
 > dynamique d'un RNN apporte-t-elle un avantage mesurable par rapport à une dynamique
 > fixe, à capacité et budget comparables ?
 
+## Résultats principaux (phases 12, 15bis, 16)
+
+- **Phase 12** — regime_switch, W entraînable, n=20 : entropy > fixed,
+  Δ=+0.245, Cohen d=0.62, p=0.024.
+- **Phase 15bis** — ablation causale (n=20, 3 bras fixed / entropy / random) :
+  random ne bat PAS fixed ; entropy écrase random (d=+1.05, p=0.0005). Le
+  signal du contrôleur *cause* le bénéfice, pas le mouvement du gain.
+- **Phase 16** — généralisation à 4 tâches synthétiques non-stationnaires
+  (regime_switch, regime_switch_3, chirp, lorenz_drift) : entropy > fixed en
+  direction sur 4/4 tâches, 2/4 significatives à α=0.05.
+- **Limite honnête** — aucun bénéfice détecté sur ETTh1/h2, ETTm1, Sunspots
+  (données quasi-périodiques) ni avec le `ratio` controller ni après tuning.
+
+## Reproduire en 5 minutes
+
+Vérifier les tests statistiques principaux sans réentraînement, à partir des CSV
+versionnés dans `results/` :
+
+```bash
+git clone https://github.com/niangmamath/aura && cd aura
+pip install -r requirements.txt
+python scripts/reproduce_main_result.py
+```
+
+Devrait afficher :
+
+```
+Phase 12  : Delta=+0.245 | d=+0.62 | p=0.0242
+Phase 15b : random - entropy : d=+1.05 | p=0.0005
+```
+
+## Reproduire intégralement (~12 h CPU)
+
+```bash
+python scripts/download_data.py       # ETTh1/h2, ETTm1, Sunspots, NYC Taxi
+python scripts/reproduce_all.py       # enchaîne phases 10a, 11, 12, 15bis, 16
+```
+
+Phases individuelles : `python scripts/phase{10a,10b,11,12,13,14,15,15bis,16,17}_*.py`.
+
 ## Structure du projet
 
 ```

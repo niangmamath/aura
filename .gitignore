@@ -8,9 +8,10 @@ __pycache__/
 .venv/
 venv/
 
-# Data (download separately, see README)
+# Data (download separately, see data/README.md)
 data/*.csv
 data/*.txt
+!data/README.md
 
 # OS / editor
 .DS_Store
