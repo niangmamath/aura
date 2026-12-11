@@ -1,0 +1,78 @@
+Appareil utilisé : cpu
+
+=== Entraînement AURA ===
+    AURA | époque 01/30 | train=0.100491 | val=0.013363
+    AURA | époque 02/30 | train=0.009488 | val=0.007135
+    AURA | époque 03/30 | train=0.005765 | val=0.004799
+    AURA | époque 04/30 | train=0.004230 | val=0.003365
+    AURA | époque 05/30 | train=0.003210 | val=0.002757
+    AURA | époque 06/30 | train=0.002447 | val=0.001996
+    AURA | époque 07/30 | train=0.001932 | val=0.001912
+    AURA | époque 08/30 | train=0.001653 | val=0.001738
+    AURA | époque 09/30 | train=0.001546 | val=0.001105
+    AURA | époque 10/30 | train=0.001184 | val=0.000994
+    AURA | époque 11/30 | train=0.001074 | val=0.001088
+    AURA | époque 12/30 | train=0.001070 | val=0.001015
+    AURA | époque 13/30 | train=0.000827 | val=0.000648
+    AURA | époque 14/30 | train=0.000747 | val=0.000653
+    AURA | époque 15/30 | train=0.000751 | val=0.000506
+    AURA | époque 16/30 | train=0.000765 | val=0.000609
+    AURA | époque 17/30 | train=0.000528 | val=0.000490
+    AURA | époque 18/30 | train=0.000639 | val=0.000422
+    AURA | époque 19/30 | train=0.000511 | val=0.000441
+    AURA | époque 20/30 | train=0.000525 | val=0.000392
+    AURA | époque 21/30 | train=0.000422 | val=0.000386
+    AURA | époque 22/30 | train=0.000510 | val=0.000331
+    AURA | époque 23/30 | train=0.000382 | val=0.001231
+    AURA | époque 24/30 | train=0.000470 | val=0.000347
+    AURA | époque 25/30 | train=0.000372 | val=0.000470
+    AURA | époque 26/30 | train=0.000410 | val=0.000271
+    AURA | époque 27/30 | train=0.000333 | val=0.000254
+    AURA | époque 28/30 | train=0.000433 | val=0.000271
+    AURA | époque 29/30 | train=0.000306 | val=0.000258
+    AURA | époque 30/30 | train=0.000344 | val=0.000308
+
+=== Entraînement GRU de référence ===
+     GRU | époque 01/30 | train=0.205511 | val=0.026522
+     GRU | époque 02/30 | train=0.018570 | val=0.014204
+     GRU | époque 03/30 | train=0.011935 | val=0.009767
+     GRU | époque 04/30 | train=0.008130 | val=0.006768
+     GRU | époque 05/30 | train=0.005895 | val=0.005145
+     GRU | époque 06/30 | train=0.004536 | val=0.003999
+     GRU | époque 07/30 | train=0.003537 | val=0.003113
+     GRU | époque 08/30 | train=0.002749 | val=0.002431
+     GRU | époque 09/30 | train=0.002123 | val=0.001843
+     GRU | époque 10/30 | train=0.001616 | val=0.001392
+     GRU | époque 11/30 | train=0.001206 | val=0.001025
+     GRU | époque 12/30 | train=0.000877 | val=0.000733
+     GRU | époque 13/30 | train=0.000621 | val=0.000511
+     GRU | époque 14/30 | train=0.000432 | val=0.000359
+     GRU | époque 15/30 | train=0.000305 | val=0.000249
+     GRU | époque 16/30 | train=0.000228 | val=0.000195
+     GRU | époque 17/30 | train=0.000189 | val=0.000170
+     GRU | époque 18/30 | train=0.000170 | val=0.000157
+     GRU | époque 19/30 | train=0.000161 | val=0.000150
+     GRU | époque 20/30 | train=0.000156 | val=0.000149
+     GRU | époque 21/30 | train=0.000151 | val=0.000144
+     GRU | époque 22/30 | train=0.000147 | val=0.000139
+     GRU | époque 23/30 | train=0.000145 | val=0.000136
+     GRU | époque 24/30 | train=0.000140 | val=0.000132
+     GRU | époque 25/30 | train=0.000138 | val=0.000130
+     GRU | époque 26/30 | train=0.000136 | val=0.000130
+     GRU | époque 27/30 | train=0.000132 | val=0.000125
+     GRU | époque 28/30 | train=0.000130 | val=0.000123
+     GRU | époque 29/30 | train=0.000127 | val=0.000121
+     GRU | époque 30/30 | train=0.000124 | val=0.000118
+
+=== Résultats de validation (MSE normalisée) ===
+AURA : 0.000274
+GRU  : 0.000038
+Ces résultats sont indicatifs : répéter avec plusieurs graines.
+
+=== Diagnostic AURA ===
+Gain moyen : 0.9444
+Gain min   : 0.8887
+Gain max   : 0.9977
+
+Graphique sauvegardé : aura_results.png
+Modèles sauvegardés : aura_v01_checkpoint.pt

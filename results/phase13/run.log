@@ -1,0 +1,47 @@
+     etth2 | aura_v2/  fixed s1 | mse=4.030e-03 | h_end=0.873 | lam=+0.0167 | 1035.1s
+     etth2 | aura_v2/  fixed s2 | mse=4.221e-03 | h_end=0.943 | lam=+0.0095 | 1093.6s
+     etth2 | aura_v2/  fixed s3 | mse=4.111e-03 | h_end=0.784 | lam=+0.0087 | 751.5s
+     etth2 | aura_v2/entropy s1 | mse=4.173e-03 | h_end=1.352 | lam=+0.1656 | 4833.9s
+     etth2 | aura_v2/entropy s2 | mse=4.129e-03 | h_end=1.020 | lam=+0.1392 | 651.8s
+     etth2 | aura_v2/entropy s3 | mse=4.156e-03 | h_end=1.002 | lam=+0.1227 | 510.1s
+     etth2 |     gru/  fixed s1 | mse=4.565e-03 | h_end=0.707 | lam=+nan | 303.0s
+     etth2 |     gru/  fixed s2 | mse=4.652e-03 | h_end=1.143 | lam=+nan | 302.2s
+     etth2 |     gru/  fixed s3 | mse=4.640e-03 | h_end=0.888 | lam=+nan | 314.6s
+     etth2 |     rnn/  fixed s1 | mse=5.627e-03 | h_end=0.979 | lam=+nan | 130.7s
+     etth2 |     rnn/  fixed s2 | mse=5.553e-03 | h_end=0.917 | lam=+nan | 131.4s
+     etth2 |     rnn/  fixed s3 | mse=5.439e-03 | h_end=0.827 | lam=+nan | 131.9s
+     ettm1 | aura_v2/  fixed s1 | mse=1.617e-03 | h_end=0.376 | lam=+0.0339 | 2680.3s
+     ettm1 | aura_v2/  fixed s2 | mse=1.595e-03 | h_end=0.303 | lam=+0.0167 | 1215.8s
+     ettm1 | aura_v2/  fixed s3 | mse=1.593e-03 | h_end=0.321 | lam=+0.0139 | 1399.1s
+     ettm1 | aura_v2/entropy s1 | mse=1.598e-03 | h_end=0.501 | lam=+0.0453 | 1978.4s
+     ettm1 | aura_v2/entropy s2 | mse=1.636e-03 | h_end=0.637 | lam=+0.0034 | 1050.7s
+     ettm1 | aura_v2/entropy s3 | mse=1.597e-03 | h_end=0.481 | lam=+0.0060 | 1241.4s
+     ettm1 |     gru/  fixed s1 | mse=1.600e-03 | h_end=0.519 | lam=+nan | 1119.3s
+     ettm1 |     gru/  fixed s2 | mse=1.574e-03 | h_end=0.324 | lam=+nan | 1117.9s
+     ettm1 |     gru/  fixed s3 | mse=1.609e-03 | h_end=0.547 | lam=+nan | 1168.0s
+     ettm1 |     rnn/  fixed s1 | mse=1.581e-03 | h_end=0.235 | lam=+nan | 268.3s
+     ettm1 |     rnn/  fixed s2 | mse=1.591e-03 | h_end=0.431 | lam=+nan | 174.6s
+     ettm1 |     rnn/  fixed s3 | mse=1.589e-03 | h_end=0.428 | lam=+nan | 364.2s
+  sunspots | aura_v2/  fixed s1 | mse=1.187e-01 | h_end=0.508 | lam=-0.0013 | 34.3s
+  sunspots | aura_v2/  fixed s2 | mse=1.159e-01 | h_end=1.309 | lam=-0.0180 | 28.2s
+  sunspots | aura_v2/  fixed s3 | mse=1.159e-01 | h_end=0.809 | lam=-0.0268 | 38.8s
+  sunspots | aura_v2/entropy s1 | mse=1.210e-01 | h_end=0.975 | lam=+0.0471 | 35.9s
+  sunspots | aura_v2/entropy s2 | mse=1.166e-01 | h_end=1.107 | lam=+0.0033 | 29.7s
+  sunspots | aura_v2/entropy s3 | mse=1.176e-01 | h_end=0.987 | lam=+0.0101 | 45.1s
+  sunspots |     gru/  fixed s1 | mse=1.204e-01 | h_end=0.468 | lam=+nan | 29.6s
+  sunspots |     gru/  fixed s2 | mse=1.203e-01 | h_end=1.023 | lam=+nan | 28.3s
+  sunspots |     gru/  fixed s3 | mse=1.202e-01 | h_end=0.802 | lam=+nan | 29.5s
+  sunspots |     rnn/  fixed s1 | mse=1.191e-01 | h_end=0.855 | lam=+nan | 10.7s
+  sunspots |     rnn/  fixed s2 | mse=1.199e-01 | h_end=0.943 | lam=+nan | 10.5s
+  sunspots |     rnn/  fixed s3 | mse=1.193e-01 | h_end=0.933 | lam=+nan | 10.2s
+C:\Users\lenovo\aura\scripts\phase13_datasets_sweep.py:100: RuntimeWarning: Mean of empty slice
+  row[f"{f}_mean"] = float(np.nanmean(arr))
+C:\Users\lenovo\AppData\Roaming\Python\Python314\site-packages\numpy\lib\_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+
+=== Verdict par dataset (fixed - entropy sur h_end, et vs baselines) ===
+      etth2: fixed=0.866 entropy=1.125 gru=0.913 rnn=0.908 | entropy lambda=+0.1425 (3/3 lam>0)
+      ettm1: fixed=0.333 entropy=0.540 gru=0.463 rnn=0.365 | entropy lambda=+0.0182 (3/3 lam>0)
+   sunspots: fixed=0.876 entropy=1.023 gru=0.764 rnn=0.911 | entropy lambda=+0.0201 (3/3 lam>0)
+
+TOTAL : 24299s

@@ -1,0 +1,88 @@
+       regime_switch |   fixed s 1 | mse=4.138e-04 | h100=0.863 | lam=+0.0105 | 255.3s
+       regime_switch |   fixed s 2 | mse=4.737e-04 | h100=0.215 | lam=+0.0007 | 190.0s
+       regime_switch |   fixed s 3 | mse=4.685e-04 | h100=0.482 | lam=+0.0013 | 197.1s
+       regime_switch |   fixed s 4 | mse=4.573e-04 | h100=0.306 | lam=+0.0116 | 191.7s
+       regime_switch |   fixed s 5 | mse=5.933e-04 | h100=0.458 | lam=+0.0168 | 190.3s
+       regime_switch |   fixed s 6 | mse=4.042e-04 | h100=0.553 | lam=+0.0044 | 191.1s
+       regime_switch |   fixed s 7 | mse=4.694e-04 | h100=0.364 | lam=+0.0082 | 190.7s
+       regime_switch |   fixed s 8 | mse=5.575e-04 | h100=0.396 | lam=+0.0197 | 181.4s
+       regime_switch |   fixed s 9 | mse=5.473e-04 | h100=0.379 | lam=+0.0126 | 193.7s
+       regime_switch |   fixed s10 | mse=4.695e-04 | h100=2.010 | lam=+0.0039 | 186.2s
+       regime_switch | entropy s 1 | mse=4.065e-04 | h100=0.224 | lam=+0.0138 | 237.2s
+       regime_switch | entropy s 2 | mse=4.904e-04 | h100=0.151 | lam=-0.0026 | 210.6s
+       regime_switch | entropy s 3 | mse=4.574e-04 | h100=0.373 | lam=+0.0056 | 213.6s
+       regime_switch | entropy s 4 | mse=4.585e-04 | h100=0.497 | lam=+0.0299 | 210.1s
+       regime_switch | entropy s 5 | mse=6.096e-04 | h100=0.397 | lam=+0.0300 | 210.4s
+       regime_switch | entropy s 6 | mse=4.082e-04 | h100=0.148 | lam=+0.0162 | 212.5s
+       regime_switch | entropy s 7 | mse=4.439e-04 | h100=0.378 | lam=+0.0303 | 211.6s
+       regime_switch | entropy s 8 | mse=4.661e-04 | h100=0.307 | lam=+0.0192 | 210.1s
+       regime_switch | entropy s 9 | mse=5.137e-04 | h100=0.571 | lam=+0.0194 | 210.1s
+       regime_switch | entropy s10 | mse=4.287e-04 | h100=0.417 | lam=+0.0163 | 209.5s
+     regime_switch_3 |   fixed s 1 | mse=7.378e-04 | h100=2.102 | lam=+0.0066 | 203.8s
+     regime_switch_3 |   fixed s 2 | mse=8.029e-04 | h100=0.835 | lam=+0.0010 | 203.4s
+     regime_switch_3 |   fixed s 3 | mse=6.063e-04 | h100=1.642 | lam=-0.0023 | 199.7s
+     regime_switch_3 |   fixed s 4 | mse=6.928e-04 | h100=1.705 | lam=+0.0090 | 202.4s
+     regime_switch_3 |   fixed s 5 | mse=8.528e-04 | h100=1.783 | lam=+0.0139 | 197.0s
+     regime_switch_3 |   fixed s 6 | mse=5.719e-04 | h100=0.503 | lam=-0.0006 | 198.9s
+     regime_switch_3 |   fixed s 7 | mse=6.153e-04 | h100=0.965 | lam=+0.0045 | 201.9s
+     regime_switch_3 |   fixed s 8 | mse=6.777e-04 | h100=2.096 | lam=+0.0136 | 203.5s
+     regime_switch_3 |   fixed s 9 | mse=7.122e-04 | h100=1.093 | lam=+0.0100 | 200.6s
+     regime_switch_3 |   fixed s10 | mse=6.266e-04 | h100=2.301 | lam=-0.0016 | 200.5s
+     regime_switch_3 | entropy s 1 | mse=7.030e-04 | h100=1.385 | lam=+0.0116 | 212.8s
+     regime_switch_3 | entropy s 2 | mse=6.992e-04 | h100=0.357 | lam=+0.0025 | 209.4s
+     regime_switch_3 | entropy s 3 | mse=5.596e-04 | h100=1.512 | lam=+0.0202 | 236.8s
+     regime_switch_3 | entropy s 4 | mse=6.805e-04 | h100=0.794 | lam=+0.0212 | 311.6s
+     regime_switch_3 | entropy s 5 | mse=8.594e-04 | h100=1.132 | lam=+0.0103 | 213.3s
+     regime_switch_3 | entropy s 6 | mse=6.547e-04 | h100=0.851 | lam=-0.0052 | 215.1s
+     regime_switch_3 | entropy s 7 | mse=5.839e-04 | h100=1.258 | lam=+0.0109 | 209.0s
+     regime_switch_3 | entropy s 8 | mse=6.726e-04 | h100=1.960 | lam=+0.0375 | 212.3s
+     regime_switch_3 | entropy s 9 | mse=8.327e-04 | h100=0.687 | lam=+0.0216 | 245.6s
+     regime_switch_3 | entropy s10 | mse=5.949e-04 | h100=1.093 | lam=+0.0034 | 259.8s
+               chirp |   fixed s 1 | mse=4.688e-04 | h100=1.475 | lam=+0.0019 | 209.7s
+               chirp |   fixed s 2 | mse=4.963e-04 | h100=1.051 | lam=-0.0000 | 204.4s
+               chirp |   fixed s 3 | mse=3.977e-04 | h100=1.385 | lam=+0.0025 | 372.9s
+               chirp |   fixed s 4 | mse=4.468e-04 | h100=1.062 | lam=+0.0201 | 397.3s
+               chirp |   fixed s 5 | mse=5.860e-04 | h100=1.193 | lam=+0.0139 | 416.1s
+               chirp |   fixed s 6 | mse=5.027e-04 | h100=2.263 | lam=+0.0066 | 337.1s
+               chirp |   fixed s 7 | mse=4.363e-04 | h100=0.428 | lam=+0.0085 | 291.7s
+               chirp |   fixed s 8 | mse=4.939e-04 | h100=1.382 | lam=+0.0188 | 308.5s
+               chirp |   fixed s 9 | mse=5.429e-04 | h100=1.559 | lam=+0.0082 | 363.4s
+               chirp |   fixed s10 | mse=4.837e-04 | h100=2.969 | lam=+0.0054 | 350.1s
+               chirp | entropy s 1 | mse=5.230e-04 | h100=0.818 | lam=+0.0154 | 236.4s
+               chirp | entropy s 2 | mse=9.045e-04 | h100=1.439 | lam=-0.0004 | 128.4s
+               chirp | entropy s 3 | mse=3.929e-04 | h100=1.820 | lam=+0.0066 | 232.9s
+               chirp | entropy s 4 | mse=6.051e-04 | h100=2.355 | lam=+0.0132 | 245.3s
+               chirp | entropy s 5 | mse=5.492e-04 | h100=0.783 | lam=+0.0130 | 247.0s
+               chirp | entropy s 6 | mse=4.063e-04 | h100=0.764 | lam=+0.0186 | 229.6s
+               chirp | entropy s 7 | mse=4.775e-04 | h100=0.483 | lam=+0.0244 | 193.7s
+               chirp | entropy s 8 | mse=4.832e-04 | h100=1.091 | lam=+0.0127 | 220.0s
+               chirp | entropy s 9 | mse=4.834e-04 | h100=0.851 | lam=+0.0043 | 207.2s
+               chirp | entropy s10 | mse=4.693e-04 | h100=0.681 | lam=+0.0195 | 205.1s
+        lorenz_drift |   fixed s 1 | mse=6.116e-04 | h100=1.225 | lam=+0.0160 | 198.3s
+        lorenz_drift |   fixed s 2 | mse=6.292e-04 | h100=1.765 | lam=+0.0053 | 205.1s
+        lorenz_drift |   fixed s 3 | mse=8.102e-04 | h100=1.687 | lam=+0.0054 | 129.1s
+        lorenz_drift |   fixed s 4 | mse=5.220e-04 | h100=1.747 | lam=+0.0228 | 200.3s
+        lorenz_drift |   fixed s 5 | mse=7.008e-04 | h100=1.134 | lam=+0.0221 | 205.6s
+        lorenz_drift |   fixed s 6 | mse=5.020e-04 | h100=1.459 | lam=+0.0048 | 202.7s
+        lorenz_drift |   fixed s 7 | mse=6.096e-04 | h100=1.397 | lam=+0.0288 | 202.2s
+        lorenz_drift |   fixed s 8 | mse=5.818e-04 | h100=1.486 | lam=+0.0094 | 196.2s
+        lorenz_drift |   fixed s 9 | mse=5.987e-04 | h100=1.507 | lam=+0.0260 | 196.6s
+        lorenz_drift |   fixed s10 | mse=5.096e-04 | h100=1.751 | lam=+0.0115 | 192.5s
+        lorenz_drift | entropy s 1 | mse=6.012e-04 | h100=1.174 | lam=+0.0089 | 208.2s
+        lorenz_drift | entropy s 2 | mse=5.927e-04 | h100=1.662 | lam=+0.0032 | 206.4s
+        lorenz_drift | entropy s 3 | mse=7.002e-04 | h100=1.051 | lam=+0.0260 | 183.0s
+        lorenz_drift | entropy s 4 | mse=5.942e-04 | h100=1.318 | lam=+0.0315 | 206.8s
+        lorenz_drift | entropy s 5 | mse=6.367e-04 | h100=1.150 | lam=+0.0224 | 228.6s
+        lorenz_drift | entropy s 6 | mse=5.879e-04 | h100=1.218 | lam=+0.0372 | 215.2s
+        lorenz_drift | entropy s 7 | mse=6.160e-04 | h100=1.506 | lam=+0.0144 | 221.2s
+        lorenz_drift | entropy s 8 | mse=5.932e-04 | h100=1.246 | lam=+0.0135 | 223.5s
+        lorenz_drift | entropy s 9 | mse=8.498e-04 | h100=1.334 | lam=+0.0276 | 195.3s
+        lorenz_drift | entropy s10 | mse=5.629e-04 | h100=1.611 | lam=+0.0412 | 235.5s
+
+=== Welch (unilateral, fixed - entropy) sur h100, par tache ===
+       regime_switch | fixed=0.603 entropy=0.346 | Delta=+0.256 d=+0.67 p=0.0677 | entropy trend
+     regime_switch_3 | fixed=1.502 entropy=1.103 | Delta=+0.399 d=+0.74 p=0.0496 | entropy WINS
+               chirp | fixed=1.477 entropy=1.108 | Delta=+0.368 d=+0.57 p=0.1014 | entropy trend
+        lorenz_drift | fixed=1.516 entropy=1.327 | Delta=+0.189 d=+0.88 p=0.0243 | entropy WINS
+
+TOTAL : 17890s

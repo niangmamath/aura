@@ -1,0 +1,14 @@
+  aura_v2/  fixed s1 | mse=9.672e-04 | h50=0.274 | h100=0.498 | lambda=-0.008189300724351627 | 353.0s
+  aura_v2/  fixed s2 | mse=9.794e-04 | h50=0.218 | h100=0.368 | lambda=-0.008521252256334131 | 419.9s
+  aura_v2/  fixed s3 | mse=1.129e-03 | h50=0.347 | h100=0.548 | lambda=-0.012554293077991574 | 426.2s
+  aura_v2/ hybrid s1 | mse=9.593e-04 | h50=0.318 | h100=0.562 | lambda=-0.009687878034312366 | 392.9s
+  aura_v2/ hybrid s2 | mse=9.874e-04 | h50=0.257 | h100=0.539 | lambda=-0.00719863181196236 | 376.9s
+  aura_v2/ hybrid s3 | mse=1.080e-03 | h50=0.514 | h100=1.031 | lambda=-0.01450094348445401 | 353.9s
+  aura_v2/entropy s1 | mse=1.008e-03 | h50=0.116 | h100=0.270 | lambda=0.052820179955731086 | 372.2s
+  aura_v2/entropy s2 | mse=1.037e-03 | h50=0.308 | h100=0.516 | lambda=0.05213223285907076 | 376.2s
+  aura_v2/entropy s3 | mse=1.129e-03 | h50=0.181 | h100=0.391 | lambda=0.021246490300359498 | 464.5s
+  gru/  fixed s1 | mse=1.192e-03 | h50=0.611 | h100=0.722 | lambda=nan | 232.4s
+  gru/  fixed s2 | mse=1.103e-03 | h50=0.776 | h100=0.757 | lambda=nan | 171.1s
+  gru/  fixed s3 | mse=1.034e-03 | h50=0.565 | h100=0.864 | lambda=nan | 278.5s
+
+TOTAL : 4218s

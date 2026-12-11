@@ -1,0 +1,32 @@
+       fixed s1 | mse=1.617e-03 | h_end=0.376 | lam=+0.0339 | gain=1.20+/-0.00 | 2076.1s
+       fixed s2 | mse=1.595e-03 | h_end=0.303 | lam=+0.0167 | gain=1.20+/-0.00 | 1343.4s
+       fixed s3 | mse=1.593e-03 | h_end=0.321 | lam=+0.0139 | gain=1.20+/-0.00 | 1877.7s
+       fixed s4 | mse=1.644e-03 | h_end=0.506 | lam=+0.0218 | gain=1.20+/-0.00 | 1471.9s
+       fixed s5 | mse=1.708e-03 | h_end=0.604 | lam=+0.0215 | gain=1.20+/-0.00 | 1167.6s
+       fixed s6 | mse=1.636e-03 | h_end=0.493 | lam=+0.0162 | gain=1.20+/-0.00 | 1151.9s
+  ratio_r0.5 s1 | mse=1.614e-03 | h_end=0.356 | lam=+0.0057 | gain=0.58+/-0.17 | 1910.3s
+  ratio_r0.5 s2 | mse=1.584e-03 | h_end=0.282 | lam=-0.0042 | gain=0.56+/-0.16 | 3225.1s
+  ratio_r0.5 s3 | mse=1.669e-03 | h_end=0.416 | lam=-0.0295 | gain=0.56+/-0.14 | 2315.2s
+  ratio_r0.5 s4 | mse=1.581e-03 | h_end=0.389 | lam=-0.0295 | gain=0.56+/-0.16 | 2176.6s
+  ratio_r0.5 s5 | mse=1.599e-03 | h_end=0.578 | lam=-0.0204 | gain=0.56+/-0.15 | 1953.1s
+  ratio_r0.5 s6 | mse=1.633e-03 | h_end=0.789 | lam=-0.0326 | gain=0.57+/-0.17 | 1516.8s
+  ratio_r1.0 s1 | mse=1.595e-03 | h_end=0.310 | lam=+0.1674 | gain=1.18+/-0.21 | 1993.3s
+  ratio_r1.0 s2 | mse=1.682e-03 | h_end=1.188 | lam=+0.1109 | gain=1.16+/-0.18 | 1669.7s
+  ratio_r1.0 s3 | mse=1.591e-03 | h_end=0.302 | lam=+0.0837 | gain=1.08+/-0.20 | 2080.8s
+  ratio_r1.0 s4 | mse=1.606e-03 | h_end=0.689 | lam=+0.0711 | gain=1.02+/-0.24 | 2606.9s
+  ratio_r1.0 s5 | mse=1.685e-03 | h_end=1.153 | lam=+0.0815 | gain=1.20+/-0.24 | 2267.8s
+  ratio_r1.0 s6 | mse=1.652e-03 | h_end=0.832 | lam=+0.1221 | gain=1.25+/-0.09 | 1365.6s
+  ratio_r1.5 s1 | mse=1.659e-03 | h_end=0.483 | lam=+0.0877 | gain=2.31+/-0.56 | 2124.1s
+  ratio_r1.5 s2 | mse=1.636e-03 | h_end=0.472 | lam=+0.1241 | gain=2.21+/-0.47 | 1709.1s
+  ratio_r1.5 s3 | mse=1.604e-03 | h_end=0.450 | lam=+0.1075 | gain=2.46+/-0.48 | 2118.5s
+  ratio_r1.5 s4 | mse=1.671e-03 | h_end=0.269 | lam=+0.0898 | gain=2.08+/-0.44 | 1570.2s
+  ratio_r1.5 s5 | mse=1.658e-03 | h_end=0.696 | lam=+0.1374 | gain=2.43+/-0.42 | 2329.3s
+  ratio_r1.5 s6 | mse=1.648e-03 | h_end=0.367 | lam=+0.1134 | gain=2.31+/-0.44 | 1248.8s
+
+=== Final (mean MSE +/- std, n=6) ===
+       fixed: mse=1.632e-03+/-3.882e-05 | gain=1.20 | lam=+0.0207
+  ratio_r0.5: mse=1.613e-03+/-3.060e-05 | gain=0.57 | lam=-0.0184
+  ratio_r1.0: mse=1.635e-03+/-3.943e-05 | gain=1.15 | lam=+0.1061
+  ratio_r1.5: mse=1.646e-03+/-2.161e-05 | gain=2.30 | lam=+0.1100
+
+TOTAL : 45270s

@@ -1,0 +1,45 @@
+device=cpu | seeds=(1, 2, 3)
+
+=== A) Ablations sur regime_switch ===
+[ABL]       aura_novelty_mem s1 | mse=6.244e-04 | h10=0.137 | h50=1.036 | gain_mean=0.809 | 141.1s
+[ABL]       aura_novelty_mem s2 | mse=6.648e-04 | h10=0.166 | h50=0.666 | gain_mean=0.809 | 137.8s
+[ABL]       aura_novelty_mem s3 | mse=6.695e-04 | h10=0.068 | h50=0.284 | gain_mean=0.809 | 143.2s
+[ABL]         aura_fixed_mem s1 | mse=6.066e-04 | h10=0.174 | h50=1.536 | gain_mean=1.000 | 134.2s
+[ABL]         aura_fixed_mem s2 | mse=6.991e-04 | h10=0.200 | h50=1.633 | gain_mean=1.000 | 138.2s
+[ABL]         aura_fixed_mem s3 | mse=6.528e-04 | h10=0.085 | h50=0.269 | gain_mean=1.000 | 133.0s
+[ABL]     aura_novelty_nomem s1 | mse=6.206e-04 | h10=0.202 | h50=1.581 | gain_mean=0.809 | 114.2s
+[ABL]     aura_novelty_nomem s2 | mse=6.721e-04 | h10=0.250 | h50=1.548 | gain_mean=0.809 | 107.7s
+[ABL]     aura_novelty_nomem s3 | mse=6.818e-04 | h10=0.236 | h50=1.804 | gain_mean=0.809 | 104.3s
+
+=== B) Sweep contrôleur sur regime_switch ===
+[CTRL]    fixed s1 | mse=6.066e-04 | h10=0.174 | h50=1.536 | gain_mean=1.000 | 168.7s
+[CTRL]    fixed s2 | mse=6.991e-04 | h10=0.200 | h50=1.633 | gain_mean=1.000 | 162.4s
+[CTRL]    fixed s3 | mse=6.528e-04 | h10=0.085 | h50=0.269 | gain_mean=1.000 | 137.5s
+[CTRL]  novelty s1 | mse=6.244e-04 | h10=0.137 | h50=1.036 | gain_mean=0.809 | 151.8s
+[CTRL]  novelty s2 | mse=6.648e-04 | h10=0.166 | h50=0.666 | gain_mean=0.809 | 142.3s
+[CTRL]  novelty s3 | mse=6.695e-04 | h10=0.068 | h50=0.284 | gain_mean=0.809 | 154.3s
+[CTRL]    error s1 | mse=6.083e-04 | h10=0.117 | h50=1.324 | gain_mean=0.937 | 145.0s
+[CTRL]    error s2 | mse=6.910e-04 | h10=0.125 | h50=0.486 | gain_mean=0.944 | 150.0s
+[CTRL]    error s3 | mse=8.748e-04 | h10=0.104 | h50=0.999 | gain_mean=0.938 | 142.6s
+[CTRL]   hybrid s1 | mse=7.965e-04 | h10=0.185 | h50=1.272 | gain_mean=0.882 | 152.8s
+[CTRL]   hybrid s2 | mse=6.741e-04 | h10=0.094 | h50=0.386 | gain_mean=0.884 | 147.8s
+[CTRL]   hybrid s3 | mse=7.066e-04 | h10=0.100 | h50=0.753 | gain_mean=0.884 | 155.6s
+
+=== C) Sweep rayon spectral + lambda_max sur Lorenz ===
+[RHO]  rho=0.80 s1 | mse=3.126e-04 | h10=0.126 | h50=0.624 | lambda=-0.0642 | 205.2s
+[RHO]  rho=0.80 s2 | mse=3.239e-04 | h10=0.162 | h50=1.270 | lambda=-0.0640 | 196.8s
+[RHO]  rho=0.80 s3 | mse=3.515e-04 | h10=0.156 | h50=1.242 | lambda=-0.0575 | 199.9s
+[RHO]  rho=0.95 s1 | mse=3.273e-04 | h10=0.091 | h50=0.594 | lambda=-0.0552 | 218.7s
+[RHO]  rho=0.95 s2 | mse=3.870e-04 | h10=0.153 | h50=1.512 | lambda=-0.0571 | 220.0s
+[RHO]  rho=0.95 s3 | mse=3.393e-04 | h10=0.092 | h50=0.437 | lambda=-0.0457 | 218.0s
+[RHO]  rho=1.00 s1 | mse=3.451e-04 | h10=0.112 | h50=1.258 | lambda=-0.0502 | 219.3s
+[RHO]  rho=1.00 s2 | mse=3.529e-04 | h10=0.107 | h50=1.811 | lambda=-0.0493 | 220.3s
+[RHO]  rho=1.00 s3 | mse=3.274e-04 | h10=0.097 | h50=0.557 | lambda=-0.0406 | 220.9s
+[RHO]  rho=1.05 s1 | mse=3.686e-04 | h10=0.160 | h50=1.053 | lambda=-0.0488 | 224.4s
+[RHO]  rho=1.05 s2 | mse=3.783e-04 | h10=0.130 | h50=1.450 | lambda=-0.0550 | 224.2s
+[RHO]  rho=1.05 s3 | mse=3.115e-04 | h10=0.113 | h50=1.178 | lambda=-0.0480 | 224.6s
+[RHO]  rho=1.20 s1 | mse=3.987e-04 | h10=0.112 | h50=0.971 | lambda=-0.0300 | 252.3s
+[RHO]  rho=1.20 s2 | mse=4.654e-04 | h10=0.203 | h50=1.308 | lambda=-0.0447 | 233.1s
+[RHO]  rho=1.20 s3 | mse=4.037e-04 | h10=0.136 | h50=1.133 | lambda=-0.0508 | 230.1s
+
+TOTAL : 6275s. Résultats dans results\phase4/

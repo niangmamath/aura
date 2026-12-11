@@ -1,0 +1,66 @@
+     fixed s 1 | mse=5.925e-04 | h50=0.659 | h100=0.856 | lambda=-0.0176 | 209.8s
+     fixed s 2 | mse=8.033e-04 | h50=0.500 | h100=0.994 | lambda=-0.0281 | 219.3s
+     fixed s 3 | mse=6.104e-04 | h50=0.624 | h100=0.778 | lambda=-0.0309 | 212.7s
+     fixed s 4 | mse=7.968e-04 | h50=0.576 | h100=1.557 | lambda=-0.0198 | 214.0s
+     fixed s 5 | mse=5.846e-04 | h50=0.538 | h100=0.611 | lambda=-0.0184 | 213.2s
+     fixed s 6 | mse=6.062e-04 | h50=0.289 | h100=0.560 | lambda=-0.0214 | 211.1s
+     fixed s 7 | mse=5.772e-04 | h50=0.412 | h100=0.675 | lambda=-0.0228 | 210.1s
+     fixed s 8 | mse=6.785e-04 | h50=0.414 | h100=0.567 | lambda=-0.0144 | 217.9s
+     fixed s 9 | mse=8.008e-04 | h50=0.327 | h100=0.414 | lambda=-0.0203 | 314.9s
+     fixed s10 | mse=6.434e-04 | h50=0.256 | h100=0.420 | lambda=-0.0208 | 328.2s
+     fixed s11 | mse=5.763e-04 | h50=0.724 | h100=1.236 | lambda=-0.0163 | 322.6s
+     fixed s12 | mse=4.665e-04 | h50=0.438 | h100=0.701 | lambda=-0.0128 | 341.4s
+     fixed s13 | mse=6.002e-04 | h50=0.409 | h100=0.368 | lambda=-0.0145 | 295.8s
+     fixed s14 | mse=5.245e-04 | h50=0.690 | h100=0.569 | lambda=-0.0220 | 278.8s
+     fixed s15 | mse=4.784e-04 | h50=0.438 | h100=0.566 | lambda=-0.0276 | 280.6s
+     fixed s16 | mse=6.247e-04 | h50=0.332 | h100=0.943 | lambda=-0.0148 | 263.6s
+     fixed s17 | mse=5.431e-04 | h50=0.560 | h100=0.959 | lambda=-0.0168 | 207.5s
+     fixed s18 | mse=7.549e-04 | h50=1.532 | h100=0.495 | lambda=-0.0210 | 216.9s
+     fixed s19 | mse=6.647e-04 | h50=0.257 | h100=0.447 | lambda=-0.0169 | 238.1s
+     fixed s20 | mse=5.076e-04 | h50=0.763 | h100=1.751 | lambda=-0.0105 | 255.8s
+    hybrid s 1 | mse=5.680e-04 | h50=0.177 | h100=0.318 | lambda=-0.0305 | 296.3s
+    hybrid s 2 | mse=7.706e-04 | h50=0.411 | h100=1.016 | lambda=-0.0230 | 269.4s
+    hybrid s 3 | mse=6.069e-04 | h50=0.549 | h100=0.480 | lambda=-0.0252 | 234.5s
+    hybrid s 4 | mse=8.448e-04 | h50=0.468 | h100=0.566 | lambda=-0.0167 | 180.3s
+    hybrid s 5 | mse=6.492e-04 | h50=0.485 | h100=1.054 | lambda=-0.0317 | 164.9s
+    hybrid s 6 | mse=5.915e-04 | h50=0.525 | h100=0.816 | lambda=-0.0320 | 299.9s
+    hybrid s 7 | mse=6.175e-04 | h50=0.294 | h100=0.621 | lambda=-0.0306 | 302.8s
+    hybrid s 8 | mse=7.997e-04 | h50=0.125 | h100=0.178 | lambda=-0.0081 | 258.5s
+    hybrid s 9 | mse=7.377e-04 | h50=0.251 | h100=0.621 | lambda=-0.0300 | 301.0s
+    hybrid s10 | mse=7.032e-04 | h50=0.383 | h100=0.876 | lambda=-0.0298 | 301.7s
+    hybrid s11 | mse=5.259e-04 | h50=0.152 | h100=0.394 | lambda=-0.0229 | 315.7s
+    hybrid s12 | mse=5.030e-04 | h50=0.625 | h100=1.026 | lambda=-0.0098 | 204.5s
+    hybrid s13 | mse=5.586e-04 | h50=0.206 | h100=0.431 | lambda=-0.0296 | 138.3s
+    hybrid s14 | mse=5.026e-04 | h50=0.214 | h100=0.411 | lambda=-0.0323 | 146.7s
+    hybrid s15 | mse=4.820e-04 | h50=0.445 | h100=0.452 | lambda=-0.0197 | 148.7s
+    hybrid s16 | mse=6.341e-04 | h50=0.197 | h100=0.260 | lambda=-0.0310 | 153.4s
+    hybrid s17 | mse=5.502e-04 | h50=0.425 | h100=0.483 | lambda=-0.0288 | 155.1s
+    hybrid s18 | mse=6.313e-04 | h50=1.497 | h100=0.582 | lambda=-0.0206 | 160.0s
+    hybrid s19 | mse=6.815e-04 | h50=0.364 | h100=0.494 | lambda=-0.0149 | 157.6s
+    hybrid s20 | mse=4.945e-04 | h50=0.385 | h100=0.449 | lambda=-0.0246 | 165.4s
+   entropy s 1 | mse=5.757e-04 | h50=0.332 | h100=0.483 | lambda=-0.0087 | 152.1s
+   entropy s 2 | mse=8.094e-04 | h50=0.344 | h100=0.730 | lambda=+0.0007 | 208.5s
+   entropy s 3 | mse=6.215e-04 | h50=0.125 | h100=0.212 | lambda=-0.0168 | 223.3s
+   entropy s 4 | mse=8.460e-04 | h50=0.445 | h100=0.923 | lambda=-0.0057 | 221.2s
+   entropy s 5 | mse=5.923e-04 | h50=1.074 | h100=1.065 | lambda=+0.0314 | 236.5s
+   entropy s 6 | mse=5.660e-04 | h50=0.108 | h100=0.305 | lambda=+0.0009 | 215.5s
+   entropy s 7 | mse=5.786e-04 | h50=0.184 | h100=0.328 | lambda=+0.0011 | 197.3s
+   entropy s 8 | mse=6.270e-04 | h50=0.137 | h100=0.275 | lambda=+0.0116 | 173.4s
+   entropy s 9 | mse=9.190e-04 | h50=0.207 | h100=0.266 | lambda=-0.0092 | 162.4s
+   entropy s10 | mse=6.101e-04 | h50=0.257 | h100=0.361 | lambda=-0.0055 | 172.0s
+   entropy s11 | mse=5.449e-04 | h50=0.197 | h100=0.337 | lambda=-0.0031 | 171.2s
+   entropy s12 | mse=4.867e-04 | h50=0.263 | h100=0.410 | lambda=+0.0177 | 177.0s
+   entropy s13 | mse=5.977e-04 | h50=0.570 | h100=0.733 | lambda=-0.0095 | 184.3s
+   entropy s14 | mse=5.386e-04 | h50=0.127 | h100=0.118 | lambda=-0.0175 | 185.5s
+   entropy s15 | mse=4.553e-04 | h50=0.290 | h100=0.211 | lambda=+0.0171 | 180.4s
+   entropy s16 | mse=6.327e-04 | h50=0.161 | h100=0.301 | lambda=-0.0092 | 180.0s
+   entropy s17 | mse=5.492e-04 | h50=0.219 | h100=0.112 | lambda=+0.0108 | 176.6s
+   entropy s18 | mse=6.489e-04 | h50=0.649 | h100=1.035 | lambda=-0.0173 | 165.5s
+   entropy s19 | mse=6.539e-04 | h50=0.396 | h100=0.639 | lambda=+0.0045 | 176.8s
+   entropy s20 | mse=5.047e-04 | h50=0.286 | h100=0.691 | lambda=+0.0168 | 162.4s
+
+=== Tests Welch (unilateral, fixed - X) sur h100 ===
+  fixed vs hybrid : Delta=+0.197, t=+1.93, Cohen d=+0.61, df~33.3, p~0.027
+  fixed vs entropy : Delta=+0.296, t=+2.76, Cohen d=+0.87, df~35.9, p~0.003
+
+TOTAL : 13129s

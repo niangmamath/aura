@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Data (download separately, see README)
+data/*.csv
+data/*.txt
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Large temp
+*.tmp
+*.bak

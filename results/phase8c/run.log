@@ -1,0 +1,27 @@
+         aura_v2_fixed s1 | n_params=12545 | mse=5.925e-04 | h50=0.659 | h100=0.856 | 334.9s
+         aura_v2_fixed s2 | n_params=12545 | mse=8.033e-04 | h50=0.500 | h100=0.994 | 402.2s
+         aura_v2_fixed s3 | n_params=12545 | mse=6.104e-04 | h50=0.624 | h100=0.778 | 384.0s
+         aura_v2_fixed s4 | n_params=12545 | mse=7.968e-04 | h50=0.576 | h100=1.557 | 373.7s
+         aura_v2_fixed s5 | n_params=12545 | mse=5.846e-04 | h50=0.538 | h100=0.611 | 336.6s
+        aura_v2_hybrid s1 | n_params=12545 | mse=5.680e-04 | h50=0.177 | h100=0.318 | 361.9s
+        aura_v2_hybrid s2 | n_params=12545 | mse=7.706e-04 | h50=0.411 | h100=1.016 | 344.3s
+        aura_v2_hybrid s3 | n_params=12545 | mse=6.069e-04 | h50=0.549 | h100=0.480 | 366.4s
+        aura_v2_hybrid s4 | n_params=12545 | mse=8.448e-04 | h50=0.468 | h100=0.566 | 435.1s
+        aura_v2_hybrid s5 | n_params=12545 | mse=6.492e-04 | h50=0.485 | h100=1.054 | 473.1s
+       aura_v2_entropy s1 | n_params=12545 | mse=5.757e-04 | h50=0.332 | h100=0.483 | 470.4s
+       aura_v2_entropy s2 | n_params=12545 | mse=8.094e-04 | h50=0.344 | h100=0.730 | 301.5s
+       aura_v2_entropy s3 | n_params=12545 | mse=6.215e-04 | h50=0.125 | h100=0.212 | 325.4s
+       aura_v2_entropy s4 | n_params=12545 | mse=8.460e-04 | h50=0.445 | h100=0.923 | 414.8s
+       aura_v2_entropy s5 | n_params=12545 | mse=5.923e-04 | h50=1.074 | h100=1.065 | 406.5s
+               gru_h64 s1 | n_params=12929 | mse=3.433e-04 | h50=2.034 | h100=2.375 | 190.0s
+               gru_h64 s2 | n_params=12929 | mse=3.917e-04 | h50=1.211 | h100=1.675 | 167.0s
+               gru_h64 s3 | n_params=12929 | mse=2.387e-04 | h50=1.139 | h100=1.491 | 154.5s
+               gru_h64 s4 | n_params=12929 | mse=3.203e-04 | h50=1.767 | h100=1.800 | 230.9s
+               gru_h64 s5 | n_params=12929 | mse=3.704e-04 | h50=1.706 | h100=2.315 | 311.8s
+              rnn_h110 s1 | n_params=12541 | mse=1.081e-03 | h50=0.743 | h100=0.856 | 199.6s
+              rnn_h110 s2 | n_params=12541 | mse=1.217e-03 | h50=0.978 | h100=1.170 | 83.5s
+              rnn_h110 s3 | n_params=12541 | mse=9.869e-04 | h50=1.124 | h100=0.981 | 112.1s
+              rnn_h110 s4 | n_params=12541 | mse=9.041e-04 | h50=0.532 | h100=0.627 | 81.6s
+              rnn_h110 s5 | n_params=12541 | mse=1.009e-03 | h50=0.723 | h100=0.967 | 89.4s
+
+TOTAL : 7351s

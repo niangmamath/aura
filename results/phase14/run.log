@@ -1,0 +1,32 @@
+  regime_switch | fixed s1 | mse=4.322e-04 | h_end=1.175 | lam=+0.0073 | gain=1.20+/-0.00 | 195.8s
+  regime_switch | fixed s2 | mse=4.266e-04 | h_end=0.307 | lam=-0.0090 | gain=1.20+/-0.00 | 190.0s
+  regime_switch | fixed s3 | mse=3.425e-04 | h_end=0.667 | lam=+0.0050 | gain=1.20+/-0.00 | 191.6s
+  regime_switch | ratio s1 | mse=4.949e-04 | h_end=0.901 | lam=+0.0983 | gain=1.54+/-0.15 | 173.7s
+  regime_switch | ratio s2 | mse=4.170e-04 | h_end=0.359 | lam=+0.0536 | gain=1.56+/-0.15 | 201.4s
+  regime_switch | ratio s3 | mse=4.331e-04 | h_end=0.403 | lam=+0.0632 | gain=1.56+/-0.19 | 200.7s
+          etth2 | fixed s1 | mse=4.030e-03 | h_end=0.873 | lam=+0.0167 | gain=1.20+/-0.00 | 471.0s
+          etth2 | fixed s2 | mse=4.221e-03 | h_end=0.943 | lam=+0.0095 | gain=1.20+/-0.00 | 480.6s
+          etth2 | fixed s3 | mse=4.111e-03 | h_end=0.784 | lam=+0.0087 | gain=1.20+/-0.00 | 473.4s
+          etth2 | ratio s1 | mse=4.620e-03 | h_end=0.794 | lam=+0.0398 | gain=0.80+/-0.33 | 506.3s
+          etth2 | ratio s2 | mse=4.523e-03 | h_end=0.917 | lam=+0.0297 | gain=0.81+/-0.32 | 502.5s
+          etth2 | ratio s3 | mse=5.232e-03 | h_end=1.188 | lam=+0.0631 | gain=0.79+/-0.31 | 436.1s
+          ettm1 | fixed s1 | mse=1.617e-03 | h_end=0.376 | lam=+0.0339 | gain=1.20+/-0.00 | 1901.0s
+          ettm1 | fixed s2 | mse=1.595e-03 | h_end=0.303 | lam=+0.0167 | gain=1.20+/-0.00 | 1224.5s
+          ettm1 | fixed s3 | mse=1.593e-03 | h_end=0.321 | lam=+0.0139 | gain=1.20+/-0.00 | 1739.9s
+          ettm1 | ratio s1 | mse=1.595e-03 | h_end=0.310 | lam=+0.1674 | gain=1.18+/-0.21 | 1952.6s
+          ettm1 | ratio s2 | mse=1.682e-03 | h_end=1.188 | lam=+0.1109 | gain=1.16+/-0.18 | 1656.9s
+          ettm1 | ratio s3 | mse=1.591e-03 | h_end=0.302 | lam=+0.0837 | gain=1.08+/-0.20 | 2458.5s
+       sunspots | fixed s1 | mse=1.187e-01 | h_end=0.508 | lam=-0.0013 | gain=1.20+/-0.00 | 43.5s
+       sunspots | fixed s2 | mse=1.159e-01 | h_end=1.309 | lam=-0.0180 | gain=1.20+/-0.00 | 54.0s
+       sunspots | fixed s3 | mse=1.159e-01 | h_end=0.809 | lam=-0.0268 | gain=1.20+/-0.00 | 71.8s
+       sunspots | ratio s1 | mse=1.172e-01 | h_end=1.107 | lam=+0.0366 | gain=1.16+/-0.13 | 59.0s
+       sunspots | ratio s2 | mse=1.163e-01 | h_end=1.033 | lam=+0.0034 | gain=1.06+/-0.17 | 53.4s
+       sunspots | ratio s3 | mse=1.182e-01 | h_end=1.096 | lam=+0.0250 | gain=0.89+/-0.30 | 49.3s
+
+=== Verdict (fixed vs ratio) sur h_end ===
+  regime_switch: fixed=0.717 ratio=0.554 | gain: f=1.20 r=1.55 | ratio_lam=+0.0717 | ratio WINS
+          etth2: fixed=0.866 ratio=0.966 | gain: f=1.20 r=0.80 | ratio_lam=+0.0442 | ratio loses
+          ettm1: fixed=0.333 ratio=0.600 | gain: f=1.20 r=1.14 | ratio_lam=+0.1207 | ratio loses
+       sunspots: fixed=0.876 ratio=1.079 | gain: f=1.20 r=1.04 | ratio_lam=+0.0217 | ratio loses
+
+TOTAL : 15288s

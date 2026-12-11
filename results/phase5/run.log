@@ -1,0 +1,43 @@
+device=cpu | seeds=(1, 2, 3) | variants=['aura_v2_novelty', 'aura_v2_error', 'aura_v2_hybrid', 'floss', 'entropy_gain', 'uncertainty_gain']
+
+=== Task : regime_switch ===
+[reg]      aura_v2_novelty s1 | mse=4.045e-04 | h50=0.248 | h100=0.333 | lambda=-0.0188 | 259.1s
+[reg]      aura_v2_novelty s2 | mse=3.956e-04 | h50=0.540 | h100=0.814 | lambda=-0.0265 | 192.9s
+[reg]      aura_v2_novelty s3 | mse=3.110e-04 | h50=0.499 | h100=0.992 | lambda=-0.0285 | 155.5s
+[reg]        aura_v2_error s1 | mse=3.990e-04 | h50=0.506 | h100=1.473 | lambda=+0.0383 | 157.1s
+[reg]        aura_v2_error s2 | mse=3.787e-04 | h50=0.196 | h100=0.450 | lambda=-0.0097 | 139.1s
+[reg]        aura_v2_error s3 | mse=3.520e-04 | h50=0.676 | h100=0.448 | lambda=+0.0141 | 153.5s
+[reg]       aura_v2_hybrid s1 | mse=3.370e-04 | h50=0.570 | h100=1.911 | lambda=-0.0166 | 143.7s
+[reg]       aura_v2_hybrid s2 | mse=5.057e-04 | h50=0.700 | h100=0.651 | lambda=-0.0231 | 154.3s
+[reg]       aura_v2_hybrid s3 | mse=4.240e-04 | h50=1.439 | h100=1.609 | lambda=-0.0165 | 154.3s
+[reg]                floss s1 | mse=4.174e-04 | h50=0.566 | h100=0.772 | lambda=+0.0026 | 149.5s
+[reg]                floss s2 | mse=4.458e-04 | h50=0.206 | h100=0.400 | lambda=-0.0096 | 154.1s
+[reg]                floss s3 | mse=3.876e-04 | h50=1.703 | h100=1.605 | lambda=+0.0008 | 149.5s
+[reg]         entropy_gain s1 | mse=4.196e-04 | h50=0.171 | h100=0.352 | lambda=+0.0152 | 155.2s
+[reg]         entropy_gain s2 | mse=4.323e-04 | h50=0.122 | h100=0.101 | lambda=-0.0033 | 154.5s
+[reg]         entropy_gain s3 | mse=4.135e-04 | h50=1.442 | h100=1.378 | lambda=+0.0502 | 163.3s
+[reg]     uncertainty_gain s1 | mse=3.437e-04 | h50=0.621 | h100=0.863 | lambda=-0.0595 | 208.1s
+[reg]     uncertainty_gain s2 | mse=4.565e-04 | h50=1.702 | h100=1.726 | lambda=-0.0626 | 195.0s
+[reg]     uncertainty_gain s3 | mse=3.130e-04 | h50=0.912 | h100=0.816 | lambda=-0.0586 | 225.3s
+
+=== Task : lorenz ===
+[lor]      aura_v2_novelty s1 | mse=2.919e-04 | h50=0.673 | h100=1.393 | lambda=-0.0254 | 254.1s
+[lor]      aura_v2_novelty s2 | mse=2.264e-04 | h50=0.946 | h100=1.321 | lambda=-0.0289 | 256.5s
+[lor]      aura_v2_novelty s3 | mse=2.408e-04 | h50=1.033 | h100=1.379 | lambda=-0.0304 | 221.7s
+[lor]        aura_v2_error s1 | mse=2.281e-04 | h50=0.711 | h100=0.920 | lambda=+0.0064 | 214.8s
+[lor]        aura_v2_error s2 | mse=2.386e-04 | h50=1.646 | h100=1.567 | lambda=-0.0102 | 217.7s
+[lor]        aura_v2_error s3 | mse=3.068e-04 | h50=1.450 | h100=1.289 | lambda=+0.0078 | 214.3s
+[lor]       aura_v2_hybrid s1 | mse=2.332e-04 | h50=0.448 | h100=0.744 | lambda=-0.0138 | 219.3s
+[lor]       aura_v2_hybrid s2 | mse=2.606e-04 | h50=1.056 | h100=1.270 | lambda=-0.0159 | 219.6s
+[lor]       aura_v2_hybrid s3 | mse=2.283e-04 | h50=0.732 | h100=0.997 | lambda=-0.0217 | 229.1s
+[lor]                floss s1 | mse=4.497e-04 | h50=0.492 | h100=0.594 | lambda=+0.0030 | 116.3s
+[lor]                floss s2 | mse=2.740e-04 | h50=1.112 | h100=1.105 | lambda=+0.0042 | 221.4s
+[lor]                floss s3 | mse=2.429e-04 | h50=1.499 | h100=1.105 | lambda=-0.0075 | 225.8s
+[lor]         entropy_gain s1 | mse=2.576e-04 | h50=0.410 | h100=0.335 | lambda=+0.0147 | 240.6s
+[lor]         entropy_gain s2 | mse=3.604e-04 | h50=1.662 | h100=1.527 | lambda=+0.0028 | 191.8s
+[lor]         entropy_gain s3 | mse=2.225e-04 | h50=0.809 | h100=1.582 | lambda=+0.0004 | 233.4s
+[lor]     uncertainty_gain s1 | mse=4.299e-04 | h50=1.364 | h100=1.445 | lambda=-0.0599 | 178.2s
+[lor]     uncertainty_gain s2 | mse=5.705e-04 | h50=1.594 | h100=1.319 | lambda=-0.0638 | 198.8s
+[lor]     uncertainty_gain s3 | mse=3.743e-04 | h50=1.408 | h100=1.203 | lambda=-0.0559 | 276.9s
+
+TOTAL : 6995s. Resultats : results\phase5/
