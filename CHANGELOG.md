@@ -2,6 +2,25 @@
 
 Format : `YYYY-MM-DD — [phase] action. Raison. Impact.`
 
+## 2026-12-12
+
+### Package `aura-rnn` v0.1.0 et Phase 18
+- **[package]** `pyproject.toml` + `aura/` publié. `pip install -e .` fonctionne.
+  API publique trois niveaux : `aura.AURAv2Forecaster` (sklearn-like fit/predict),
+  `aura.AURAv2` (nn.Module), `aura.controllers.*` (contrôleurs isolés). Tests
+  `tests/test_api.py` (6/6 ✓), examples `examples/{quickstart,custom_rnn,controller_only}.py`.
+- **[phase 18]** Axe 2 de la roadmap. 3 datasets NAB non-stat réels × 2 contrôleurs ×
+  10 seeds = 60 runs, 5h26 CPU. Welch unilatéral fixed-entropy h100 :
+  - nyc_taxi : Δ=-0.035, d=-0.05, **p=0.46** (égalité statistique)
+  - nab_ambient_temp : Δ=+0.066, d=+0.25, **p=0.28** (trend léger, NS)
+  - nab_machine_temp : Δ=-0.725, d=-0.81, **p=0.034** (entropy significativement PIRE)
+  Conclusion : la non-stat au train est NECESSAIRE (Phase 17) mais pas SUFFISANTE.
+  Elle doit être récurrente et structurée. Ruptures d'anomalie rares (NAB)
+  et cycles quasi-périodiques (ETT) n'entrent pas dans le domaine de validité.
+  Intégré à l'article §4.8 (negative result honnête), au rapport §4quinquies,
+  à l'inventaire §7. Datasets téléchargés + SHA256 : `nab_ambient_temp.csv` (265 KB),
+  `nab_machine_temp.csv` (1.1 MB). Script : `scripts/phase18_real_nonstat.py`.
+
 ## 2026-12-09
 
 ### Phase 10 — Validation statistique renforcée + ETTh1

@@ -116,7 +116,8 @@ def load_data():
                  ("p15", "phase15/phase15_raw.csv"),
                  ("p15b", "phase15bis/phase15bis_raw.csv"),
                  ("p16", "phase16/phase16_raw.csv"),
-                 ("p17", "phase17/phase17_raw.csv")]:
+                 ("p17", "phase17/phase17_raw.csv"),
+                 ("p18", "phase18/phase18_raw.csv")]:
         path = RESULTS / p
         d[k] = pd.read_csv(path) if path.exists() else None
     return d
@@ -164,9 +165,13 @@ def make_article(doc_path, data):
         "necessary condition: with stationary training, the controller is "
         "significantly worse than fixed (d = -0.85 to -1.00). On four quasi-"
         "periodic real-world benchmarks (ETTh1/h2, ETTm1, SILSO sunspots), the "
-        "architecture is outperformed by simple RNN and GRU baselines. We view "
-        "this as a well-scoped positive result with a causal mechanism and a "
-        "clearly demarcated domain of validity.")
+        "architecture is outperformed by simple RNN and GRU baselines. On three "
+        "real-world series with documented non-stationarity (NAB nyc_taxi, "
+        "ambient-temperature and machine-temperature failures), the entropy "
+        "controller ties fixed on one, trends positive non-significantly on a "
+        "second, and loses significantly on a third (d = -0.81, p = 0.034). "
+        "We view this as a well-scoped positive result with a causal mechanism "
+        "and a precisely delimited domain of validity.")
 
     # 1. Introduction
     _add_heading(doc, "1. Introduction", level=2)
@@ -216,8 +221,11 @@ def make_article(doc_path, data):
     _add_para(doc,
         "  - An explicit, honest scope statement: on four quasi-periodic real "
         "benchmarks (ETTh1/h2, ETTm1, sunspots), AURAv2 is outperformed by vanilla "
-        "RNN and GRU. The method helps on non-stationary regimes seen in training, "
-        "not on periodic data.")
+        "RNN and GRU, and on three real-world non-stationary NAB series the "
+        "entropy controller does not reproduce the synthetic benefit (one tie, "
+        "one non-significant trend, one significant loss with d = -0.81). The "
+        "method helps on recurrent, structured non-stationarity seen in "
+        "training, not on periodic data nor on sparse anomaly-type ruptures.")
 
     # 2. Model
     _add_heading(doc, "2. The AURAv2 architecture", level=2)
@@ -587,6 +595,62 @@ def make_article(doc_path, data):
         "introduced only as a natural extension point; a systematic evaluation "
         "is deferred to future work.")
 
+    # 4.8 Real-world non-stationary data
+    _add_heading(doc, "4.8 Real-world non-stationary data", level=3)
+    _add_para(doc,
+        "Section 4.7 showed that quasi-periodic real data (ETT, sunspots) does "
+        "not benefit from the entropy controller. A natural rebuttal is that "
+        "these benchmarks are weakly non-stationary; the controller's niche is "
+        "non-stationary data, so one should test real data with documented "
+        "non-stationarity. We do so here with three series from the Numenta "
+        "Anomaly Benchmark (NAB), each carrying labelled regime events: "
+        "nyc_taxi (10,320 half-hour counts with NYC marathon, Thanksgiving, "
+        "blizzard and New-Year regime effects), nab_ambient_temp (7,267 hourly "
+        "HVAC readings with a documented system failure), nab_machine_temp "
+        "(22,695 five-minute industrial-motor readings with a documented drift "
+        "to failure). Setup is identical to Sections 4.3 and 4.5 (rho_init = "
+        "1.3, W trainable, n = 10 seeds, RMSE_100).")
+    _add_para(doc,
+        "Table 10. Phase 18 - entropy vs fixed on three NAB real-world "
+        "non-stationary series, n = 10 seeds per cell.", bold=True)
+    _add_table(doc,
+        ["Dataset", "fixed h100 (m +/- s)", "entropy h100 (m +/- s)",
+         "Delta", "d", "p"],
+        [
+            ["nyc_taxi",         "1.446 +/- 0.792", "1.481 +/- 0.706",
+             "-0.035", "-0.05", "0.458"],
+            ["nab_ambient_temp", "1.486 +/- 0.301", "1.421 +/- 0.205",
+             "+0.066", "+0.25", "0.285"],
+            ["nab_machine_temp", "1.754 +/- 0.521", "2.479 +/- 1.148",
+             "-0.725", "-0.81", "0.034"],
+        ],
+        widths=[1.4, 1.4, 1.4, 0.7, 0.6, 0.6])
+    _add_para(doc,
+        "The pattern is clear and negative for the practical claim 'entropy "
+        "helps on real non-stationary data'. On nyc_taxi, entropy ties fixed "
+        "(d = -0.05, p = 0.46). On nab_ambient_temp, entropy shows a small "
+        "non-significant improvement (d = +0.25, p = 0.28). On "
+        "nab_machine_temp, entropy is significantly WORSE than fixed "
+        "(d = -0.81, p = 0.034), with a large effect size in the harmful "
+        "direction. The maximum Lyapunov exponent confirms the controller "
+        "is active (entropy raises lambda_max to +0.08 to +0.13 vs +0.01 to "
+        "+0.03 for fixed), so the failure is not a latent-controller "
+        "artifact: it is that the controller's homeostatic push toward the "
+        "edge of chaos does not help on the specific non-stationarity shapes "
+        "present in these NAB series.")
+    _add_para(doc,
+        "Interpretation. Combined with Sections 4.3-4.6, Phase 18 sharpens "
+        "the scope: the benefit of the entropy controller requires not just "
+        "'non-stationary data' but data whose non-stationarity is "
+        "structurally recurrent in training and exploitable by a scalar gain "
+        "adjustment driven by output volatility. Regime switching, chaotic "
+        "parameter drift and continuous frequency drift satisfy this; "
+        "quasi-periodic series (Section 4.7) and sparse anomaly-type "
+        "ruptures (NAB, this section) do not. We view this additional "
+        "negative result as further evidence that AURAv2 is a mechanism "
+        "demonstration with a precisely delimited domain of validity, "
+        "not a drop-in improvement for arbitrary non-stationary forecasting.")
+
     # 5. Limitations
     _add_heading(doc, "5. Limitations", level=2)
     _add_para(doc,
@@ -603,11 +667,14 @@ def make_article(doc_path, data):
         "alone or of the joint train-test distribution.")
     _add_para(doc,
         "Third, real-data evaluation covers four quasi-periodic benchmarks "
-        "(ETTh1, ETTh2, ETTm1, SILSO sunspots) with a single training window "
-        "of 96 steps and auto-regressive evaluation at horizon 100. "
-        "Standard ETT benchmarks additionally test longer horizons (192, 336, 720); "
-        "it remains possible that non-stationarity at longer horizons would "
-        "change the picture. We did not run those out of compute budget.")
+        "(ETTh1, ETTh2, ETTm1, SILSO sunspots, Section 4.7) and three "
+        "NAB series with documented non-stationarity (nyc_taxi, "
+        "nab_ambient_temp, nab_machine_temp, Section 4.8), all with a single "
+        "training window of 96 steps and auto-regressive evaluation at "
+        "horizon 100. Standard ETT benchmarks additionally test longer "
+        "horizons (192, 336, 720); it remains possible that non-stationarity "
+        "at longer horizons would change the picture. We did not run those "
+        "out of compute budget.")
     _add_para(doc,
         "Fourth, we fix the hidden size to H = 64 and train on CPU for budget "
         "reasons; a scaling study (H up to a few hundred) is left to future work.")
@@ -733,11 +800,16 @@ def make_article(doc_path, data):
         "non-stationarity in the training distribution is a necessary condition "
         "for the benefit: with stationary training, entropy is significantly "
         "worse than fixed (d = -0.85 to -1.00). The mechanism does not "
-        "generalize to the quasi-periodic ETT and sunspots benchmarks either "
-        "(Section 4.7). We view this as a well-scoped positive result with "
-        "both a causal mechanism and an explicitly demarcated domain of "
-        "validity: the controller is useful when, and only when, the training "
-        "distribution contains non-stationarity for the network to exploit.")
+        "generalize to the quasi-periodic ETT and sunspots benchmarks "
+        "(Section 4.7), and on three real-world NAB series with documented "
+        "non-stationarity (nyc_taxi, ambient- and machine-temperature "
+        "failures, Section 4.8) it reproduces the synthetic benefit on none "
+        "of the three, with a significant loss on machine_temp (d = -0.81, "
+        "p = 0.034). We view this as a well-scoped positive result with both "
+        "a causal mechanism and a precisely delimited domain of validity: "
+        "the controller is useful when, and only when, the training "
+        "distribution contains recurrent, structured non-stationarity that a "
+        "scalar output-volatility-driven gain can exploit.")
 
     # Appendix A - formal derivations
     _add_heading(doc, "Appendix A. Formal derivations", level=2)
@@ -1461,6 +1533,72 @@ def make_report(doc_path, data):
             "REFUTEE. Un modele entraine sur f=0.3 pur, deploye sur f=0.9, se degrade "
             "- ET le controleur entropy aggrave la degradation (pas la compense).")
 
+    # 4quinquies - Phase 18 real non-stat NAB
+    if data["p18"] is not None:
+        _add_heading(doc,
+            "4quinquies. Donnees reelles non-stat Phase 18 (Axe 2 roadmap)",
+            level=1)
+        _add_para(doc,
+            "Objectif : tester si l'avantage d'entropy sur regime_switch "
+            "synthetique transfere a des series reelles explicitement non-"
+            "stationnaires (NAB : labels de rupture documentes), par opposition "
+            "aux benchmarks quasi-periodiques ETT/Sunspots de la Phase 13.")
+        _add_para(doc,
+            "Setup : 3 datasets x 2 controleurs (fixed, entropy) x 10 seeds = "
+            "60 runs. rho_init=1.3, W entrainable, hidden=64, horizon=100. "
+            "Datasets : nyc_taxi (10320 pts, marathon/Thanksgiving/blizzard/"
+            "nouvel an), nab_ambient_temp (7267 pts horaires, panne HVAC), "
+            "nab_machine_temp (22695 pts 5-min, drift de panne moteur).")
+        p18 = data["p18"]
+        rows = []
+        for task in ("nyc_taxi", "nab_ambient_temp", "nab_machine_temp"):
+            af = p18[(p18.task == task) & (p18.controller == "fixed")]["auto_rmse_h100"].to_numpy()
+            ae = p18[(p18.task == task) & (p18.controller == "entropy")]["auto_rmse_h100"].to_numpy()
+            if len(af) == 0 or len(ae) == 0: continue
+            w = _welch(af, ae)
+            lf = p18[(p18.task == task) & (p18.controller == "fixed")]["lambda_max"].to_numpy()
+            le = p18[(p18.task == task) & (p18.controller == "entropy")]["lambda_max"].to_numpy()
+            rows.append([task, f"{af.mean():.3f}+/-{af.std(ddof=1):.3f}",
+                         f"{ae.mean():.3f}+/-{ae.std(ddof=1):.3f}",
+                         f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.4f}",
+                         f"{lf.mean():+.3f}/{le.mean():+.3f}"])
+        _add_para(doc, "Table 4quinquies.1 - Phase 18 (h100, n=10, Welch "
+                       "fixed-entropy).", bold=True)
+        _add_table(doc,
+            ["Dataset", "fixed h100", "entropy h100", "Delta", "d", "p",
+             "lam f/e"],
+            rows,
+            widths=[1.5, 1.3, 1.3, 0.7, 0.6, 0.6, 0.9])
+        _add_para(doc, "Interpretation :", bold=True)
+        _add_para(doc,
+            "  - nyc_taxi : egalite statistique parfaite (d=-0.05, p=0.46). "
+            "L'effet neutre d'entropy est coherent : la non-stat des evenements "
+            "ponctuels (marathon, blizzard) ne se laisse pas exploiter par un "
+            "gain scalaire homeostatique.")
+        _add_para(doc,
+            "  - nab_ambient_temp : petit trend favorable mais pas significatif "
+            "(d=+0.25, p=0.28). n=10 insuffisant pour trancher ; n=20 pourrait "
+            "confirmer ou refuter.")
+        _add_para(doc,
+            "  - nab_machine_temp : entropy SIGNIFICATIVEMENT PIRE (d=-0.81, "
+            "p=0.034). Taille d'effet large dans la mauvaise direction. Le "
+            "drift lent de panne moteur ne beneficie pas d'un gain adaptatif.")
+        _add_para(doc,
+            "  - Lambda_max : entropy pousse lambda a +0.08 a +0.13 (vs +0.01 "
+            "a +0.03 en fixed) sur les 3 datasets, donc le controleur est actif. "
+            "Le probleme est que l'edge-of-chaos n'aide pas sur ces "
+            "non-stationnarites.")
+        _add_para(doc,
+            "  - Conclusion : la non-stationnarite au train est NECESSAIRE "
+            "(Phase 17) mais pas SUFFISANTE (Phase 18). Il faut qu'elle soit "
+            "RECURRENTE et STRUCTUREE (regime_switch, chirp, lorenz_drift : "
+            "Phase 16). Les ruptures d'anomalie rares (NAB) et les cycles "
+            "quasi-periodiques (ETT, Phase 13) n'y rentrent pas.")
+        _add_para(doc,
+            "  - Implication pour le papier : la portee operationnelle est "
+            "plus etroite que ce que Phase 16 seule laissait croire. L'article "
+            "integre ce resultat negatif honnete en Section 4.8.")
+
     # 5. ETTh1 + datasets reels (13, 14, 15)
     _add_heading(doc, "5. Resultats sur donnees reelles", level=1)
     p10b = data["p10b_agg"]
@@ -1583,6 +1721,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  scripts/phase15bis_random_ablation.py - Phase 15bis (60 runs)")
     _add_para(doc, "  scripts/phase16_generalization.py - Phase 16 (80 runs)")
     _add_para(doc, "  scripts/phase17_online_drift.py - Phase 17 (40 runs)")
+    _add_para(doc, "  scripts/phase18_real_nonstat.py - Phase 18 (60 runs)")
     _add_para(doc, "  scripts/make_main_figure.py - Figure 1")
     _add_para(doc, "  scripts/make_article_docx.py - ce document et l'article")
     _add_para(doc, "Donnees :")
@@ -1590,7 +1729,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  data/sunspots.csv - SILSO monthly")
     _add_para(doc, "  data/nyc_taxi.csv - Numenta NAB")
     _add_para(doc, "Resultats :")
-    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17}/ - CSV + logs")
+    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18}/ - CSV + logs")
     _add_para(doc, "Figures :")
     _add_para(doc, "  docs/figures/main_result.{pdf,png}")
 

@@ -46,3 +46,22 @@
     nab_machine_temp |   fixed s 6 | mse=9.197e-03 | h100=1.163 | lam=+0.0111 | 549.1s
     nab_machine_temp |   fixed s 7 | mse=2.331e-02 | h100=2.168 | lam=+0.0112 | 506.2s
     nab_machine_temp |   fixed s 8 | mse=1.028e-02 | h100=1.246 | lam=+0.0121 | 506.2s
+    nab_machine_temp |   fixed s 9 | mse=1.201e-02 | h100=2.381 | lam=-0.0020 | 522.7s
+    nab_machine_temp |   fixed s10 | mse=1.016e-02 | h100=1.303 | lam=+0.0149 | 584.5s
+    nab_machine_temp | entropy s 1 | mse=2.230e-02 | h100=5.405 | lam=+0.0168 | 458.3s
+    nab_machine_temp | entropy s 2 | mse=1.054e-02 | h100=1.628 | lam=+0.0374 | 636.0s
+    nab_machine_temp | entropy s 3 | mse=1.354e-02 | h100=2.449 | lam=+0.0437 | 468.4s
+    nab_machine_temp | entropy s 4 | mse=1.704e-02 | h100=3.024 | lam=+0.0590 | 521.4s
+    nab_machine_temp | entropy s 5 | mse=1.037e-02 | h100=2.064 | lam=+0.0247 | 483.0s
+    nab_machine_temp | entropy s 6 | mse=2.097e-02 | h100=2.126 | lam=+0.0391 | 599.1s
+    nab_machine_temp | entropy s 7 | mse=2.426e-02 | h100=1.701 | lam=+0.0193 | 471.3s
+    nab_machine_temp | entropy s 8 | mse=1.385e-02 | h100=1.320 | lam=+0.0454 | 452.8s
+    nab_machine_temp | entropy s 9 | mse=1.995e-02 | h100=2.414 | lam=+0.0273 | 457.9s
+    nab_machine_temp | entropy s10 | mse=1.303e-02 | h100=2.652 | lam=+0.0312 | 478.8s
+
+=== Welch (unilateral, fixed - entropy) sur h100, par tache ===
+            nyc_taxi | fixed=1.446 entropy=1.481 | Delta=-0.035 d=-0.05 p=0.4583 | fixed better
+    nab_ambient_temp | fixed=1.486 entropy=1.421 | Delta=+0.066 d=+0.25 p=0.2847 | entropy trend
+    nab_machine_temp | fixed=1.754 entropy=2.479 | Delta=-0.725 d=-0.81 p=0.0345 | fixed better
+
+TOTAL : 19596s
