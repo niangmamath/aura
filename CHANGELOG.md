@@ -2,6 +2,26 @@
 
 Format : `YYYY-MM-DD — [phase] action. Raison. Impact.`
 
+## 2026-12-14
+
+### Phase 19 — Baselines modernes (Axe 3 roadmap)
+- **[phase 19]** PatchTST + Informer + Autoformer (neuralforecast/Nixtla) sur
+  2 tâches × 3 modèles × 3 seeds = 18 runs, 5369s CPU total.
+  **Caveat** : Transformers = prédiction supervisée directe h=100 ; AURAv2 =
+  autoregressif. Protocole direct structurellement plus facile — comparaison
+  indicative, pas strictement apples-to-apples.
+  - **regime_switch_3** (synthétique) : AURAv2-entropy 1.103 vs PatchTST 2.119
+    (d=-2.42, **p<0.001**) ; vs Informer 1.266 (p=0.30) ; vs Autoformer 1.198
+    (p=0.53). AURAv2 bat PatchTST, égale Informer/Autoformer, avec ~100× moins
+    de paramètres et CPU-only.
+  - **nab_machine_temp** (réel) : AURAv2-fixed 1.754 vs PatchTST 0.427
+    (d=+2.81), Informer 0.467 (d=+2.73), Autoformer 0.489 (d=+2.68). Tous
+    p<1e-4. Transformers battent AURAv2 ~4×.
+  - Conclusion **no-free-lunch** : AURAv2 pour non-stat structurée récurrente ;
+    Transformers pour non-stat sparse quasi-périodique longue portée.
+  Intégré à l'article §4.9 + conclusion §7, rapport §4sexies, inventaire.
+  Script : `scripts/phase19_modern_baselines.py`.
+
 ## 2026-12-12
 
 ### Package `aura-rnn` v0.1.0 et Phase 18

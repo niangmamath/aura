@@ -651,6 +651,63 @@ def make_article(doc_path, data):
         "demonstration with a precisely delimited domain of validity, "
         "not a drop-in improvement for arbitrary non-stationary forecasting.")
 
+    # 4.9 Comparison with modern baselines
+    _add_heading(doc, "4.9 Comparison with modern baselines", level=3)
+    _add_para(doc,
+        "To position AURAv2 against the current forecasting literature, we "
+        "compare it to three widely cited Transformer-based forecasters: "
+        "PatchTST (Nie et al., 2023), Informer (Zhou et al., 2021) and "
+        "Autoformer (Wu et al., 2021), all taken from the Nixtla "
+        "neuralforecast implementation. We select two representative tasks: "
+        "regime_switch_3 (synthetic three-phase piecewise non-stationarity, "
+        "the task on which the controller's benefit is largest, Section 4.5) "
+        "and nab_machine_temp (real industrial-motor sensor with documented "
+        "drift to failure, Section 4.8). All models use input window = 64 and "
+        "horizon h = 100, 3 seeds per cell. A key caveat: Transformer "
+        "baselines predict the horizon in a single supervised forward pass, "
+        "whereas AURAv2 generates the horizon auto-regressively; the two "
+        "evaluation protocols are therefore not strictly commensurable, with "
+        "the direct-horizon protocol being structurally easier.")
+    _add_para(doc,
+        "Table 11. Phase 19 - AURAv2 (n = 10) vs PatchTST / Informer / "
+        "Autoformer (n = 3) on two non-stationary tasks, RMSE at horizon "
+        "100, mean +/- std; Welch t-test vs the stronger AURAv2 controller "
+        "per task.", bold=True)
+    _add_table(doc,
+        ["Task", "AURAv2 (best ctrl)", "PatchTST", "Informer", "Autoformer"],
+        [
+            ["regime_switch_3",
+             "1.103 +/- 0.459 (entropy)",
+             "2.119 +/- 0.143 (d=-2.42, p<.001)",
+             "1.266 +/- 0.058 (d=-0.39, p=0.30)",
+             "1.198 +/- 0.012 (d=-0.23, p=0.53)"],
+            ["nab_machine_temp",
+             "1.754 +/- 0.521 (fixed)",
+             "0.427 +/- 0.000 (d=+2.81, p<.001)",
+             "0.467 +/- 0.002 (d=+2.73, p<.001)",
+             "0.489 +/- 0.001 (d=+2.68, p<.001)"],
+        ],
+        widths=[1.3, 1.6, 1.2, 1.2, 1.2])
+    _add_para(doc,
+        "Two complementary findings emerge. On the synthetic regime-switching "
+        "task, AURAv2-entropy (1.103) outperforms PatchTST by a wide margin "
+        "(Cohen's d = -2.42, p < 0.001) and is statistically indistinguishable "
+        "from Informer (p = 0.30) and Autoformer (p = 0.53), despite using "
+        "two orders of magnitude fewer parameters and running on CPU. On the "
+        "real NAB industrial-motor series, however, all three Transformers "
+        "beat AURAv2-fixed by roughly 4x (d > 2.68, p < 1e-4). We view the "
+        "auto-regressive vs direct-horizon protocol gap as a plausible "
+        "explanation for part - but not all - of this difference: Transformer "
+        "variance on nab_machine_temp is also two to three orders of magnitude "
+        "lower than AURAv2's, pointing to a genuine architectural advantage of "
+        "direct-horizon attention when the series has long-range dependencies "
+        "and sparse non-recurrent anomalies. This is consistent with the "
+        "'no-free-lunch' picture: AURAv2's homeostatic edge-of-chaos gain "
+        "controller helps precisely on data whose non-stationarity is "
+        "structurally recurrent (synthetic regime switches), while modern "
+        "attention-based direct-horizon models dominate on real sensor "
+        "non-stationarity that does not match that structure.")
+
     # 5. Limitations
     _add_heading(doc, "5. Limitations", level=2)
     _add_para(doc,
@@ -809,7 +866,14 @@ def make_article(doc_path, data):
         "a causal mechanism and a precisely delimited domain of validity: "
         "the controller is useful when, and only when, the training "
         "distribution contains recurrent, structured non-stationarity that a "
-        "scalar output-volatility-driven gain can exploit.")
+        "scalar output-volatility-driven gain can exploit. Positioning "
+        "against modern Transformer baselines on two non-stationary tasks "
+        "(Section 4.9) sharpens this picture: AURAv2-entropy matches "
+        "Informer and Autoformer on synthetic regime switching (p = 0.30 and "
+        "0.53) while outperforming PatchTST (d = -2.42), but is dominated "
+        "roughly 4x by all three on real industrial-sensor data "
+        "(nab_machine_temp, d > 2.68). Each architecture wins on its "
+        "native non-stationarity regime.")
 
     # Appendix A - formal derivations
     _add_heading(doc, "Appendix A. Formal derivations", level=2)
@@ -1599,6 +1663,59 @@ def make_report(doc_path, data):
             "plus etroite que ce que Phase 16 seule laissait croire. L'article "
             "integre ce resultat negatif honnete en Section 4.8.")
 
+    # 4sexies - Phase 19 baselines modernes
+    _add_heading(doc,
+        "4sexies. Baselines modernes Phase 19 (Axe 3 roadmap)",
+        level=2)
+    _add_para(doc,
+        "Objectif : positionner AURAv2 face aux architectures Transformer "
+        "recentes (PatchTST, Informer, Autoformer) sur deux taches "
+        "representatives. Setup : neuralforecast (Nixtla), input_size=64, "
+        "h=100, 3 seeds par cellule = 18 runs, 5369s CPU total.")
+    _add_para(doc,
+        "Caveat methodologique CRUCIAL : les Transformers predisent "
+        "l'horizon en une seule passe supervisee (direct multi-step), "
+        "AURAv2 genere l'horizon de maniere autoregressive. Le protocole "
+        "direct est structurellement plus facile que l'autoregressif. "
+        "Cette comparaison n'est donc pas strictement apples-to-apples ; "
+        "elle est indicative du cas d'usage natif de chaque architecture.")
+    _add_para(doc,
+        "Table 4sexies.1 - Phase 19 : AURAv2 vs Transformers (RMSE h100, "
+        "Welch vs meilleur controleur AURAv2).", bold=True)
+    _add_table(doc,
+        ["Tache", "AURAv2 best", "PatchTST", "Informer", "Autoformer"],
+        [
+            ["regime_switch_3", "1.103 (entropy)",
+             "2.119 (d=-2.42, p<.001)",
+             "1.266 (d=-0.39, p=0.30)",
+             "1.198 (d=-0.23, p=0.53)"],
+            ["nab_machine_temp", "1.754 (fixed)",
+             "0.427 (d=+2.81, p<1e-4)",
+             "0.467 (d=+2.73, p<1e-4)",
+             "0.489 (d=+2.68, p<1e-4)"],
+        ],
+        widths=[1.4, 1.4, 1.4, 1.2, 1.2])
+    _add_para(doc, "Interpretation :", bold=True)
+    _add_para(doc,
+        "  - regime_switch_3 (synthetique) : AURAv2-entropy ecrase PatchTST "
+        "(d=-2.42) et egale Informer/Autoformer (p>0.3). AURAv2 tient donc "
+        "la route sur la non-stat structuree, avec 2 ordres de grandeur de "
+        "parametres en moins et CPU-only.")
+    _add_para(doc,
+        "  - nab_machine_temp (reel) : les 3 Transformers battent AURAv2 "
+        "d'environ 4x (d>+2.68, p<1e-4). Partie attribuable au protocole "
+        "direct vs autoregressif ; partie structurelle : la variance des "
+        "Transformers (0.000-0.002) est 2-3 ordres de grandeur sous celle "
+        "d'AURAv2 (0.521), ce qui suggere un vrai avantage architectural de "
+        "l'attention direct-horizon sur les series longues avec anomalies "
+        "sparses non-recurrentes.")
+    _add_para(doc,
+        "  - Conclusion no-free-lunch : chaque architecture gagne sur son "
+        "regime natif. AURAv2 pour la non-stat structuree et recurrente "
+        "(regime switch, chirp, Lorenz) ; Transformers pour la non-stat "
+        "sparse et quasi-periodique longue portee (NAB industriel). "
+        "L'article integre ce resultat en Section 4.9.")
+
     # 5. ETTh1 + datasets reels (13, 14, 15)
     _add_heading(doc, "5. Resultats sur donnees reelles", level=1)
     p10b = data["p10b_agg"]
@@ -1722,6 +1839,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  scripts/phase16_generalization.py - Phase 16 (80 runs)")
     _add_para(doc, "  scripts/phase17_online_drift.py - Phase 17 (40 runs)")
     _add_para(doc, "  scripts/phase18_real_nonstat.py - Phase 18 (60 runs)")
+    _add_para(doc, "  scripts/phase19_modern_baselines.py - Phase 19 (18 runs)")
     _add_para(doc, "  scripts/make_main_figure.py - Figure 1")
     _add_para(doc, "  scripts/make_article_docx.py - ce document et l'article")
     _add_para(doc, "Donnees :")
@@ -1729,7 +1847,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  data/sunspots.csv - SILSO monthly")
     _add_para(doc, "  data/nyc_taxi.csv - Numenta NAB")
     _add_para(doc, "Resultats :")
-    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18}/ - CSV + logs")
+    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18,19}/ - CSV + logs")
     _add_para(doc, "Figures :")
     _add_para(doc, "  docs/figures/main_result.{pdf,png}")
 

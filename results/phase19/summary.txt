@@ -1,0 +1,13 @@
+=== regime_switch_3 ===
+  AURA entropy: 1.103 ± 0.459 (n=10)
+  AURA fixed:   1.502 ± 0.614 (n=10)
+  PatchTST: 2.119 ± 0.143 | vs AURA-entropy: t=-6.08 p=0.000 d=-2.42
+  Informer: 1.266 ± 0.058 | vs AURA-entropy: t=-1.09 p=0.300 d=-0.39
+  Autoformer: 1.198 ± 0.012 | vs AURA-entropy: t=-0.65 p=0.529 d=-0.23
+
+=== nab_machine_temp ===
+  AURA entropy: 2.479 ± 1.148 (n=10)
+  AURA fixed:   1.754 ± 0.521 (n=10)
+  PatchTST: 0.427 ± 0.000 | vs AURA-fixed: t=+8.05 p=2.108e-05 d=+2.81
+  Informer: 0.467 ± 0.002 | vs AURA-fixed: t=+7.80 p=2.695e-05 d=+2.73
+  Autoformer: 0.489 ± 0.001 | vs AURA-fixed: t=+7.67 p=3.086e-05 d=+2.68
