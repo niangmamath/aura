@@ -1,0 +1,14 @@
+=== regime_switch_3 ===
+  AURAv2-direct-fixed: 1.731 ± 0.130 (n=10)
+  AURAv2-direct-entropy: 1.795 ± 0.071 (n=10)
+  PatchTST: 2.119 ± 0.143 | vs AURA-direct-fixed: t=-4.20 p=2.356e-02 d=-2.93
+  Informer: 1.266 ± 0.058 | vs AURA-direct-fixed: t=+8.78 p=1.717e-05 d=+3.88
+  Autoformer: 1.198 ± 0.012 | vs AURA-direct-fixed: t=+12.80 p=2.620e-07 d=+4.54
+
+=== nab_machine_temp ===
+  AURAv2-direct-fixed: 1.552 ± 0.146 (n=10)
+  AURAv2-direct-entropy: 1.508 ± 0.197 (n=10)
+  PatchTST: 0.427 ± 0.000 | vs AURA-direct-fixed: t=+24.43 p=1.543e-09 d=+8.54
+  Informer: 0.467 ± 0.002 | vs AURA-direct-fixed: t=+23.55 p=2.111e-09 d=+8.24
+  Autoformer: 0.489 ± 0.001 | vs AURA-direct-fixed: t=+23.08 p=2.535e-09 d=+8.07
+

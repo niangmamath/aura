@@ -663,11 +663,10 @@ def make_article(doc_path, data):
         "the task on which the controller's benefit is largest, Section 4.5) "
         "and nab_machine_temp (real industrial-motor sensor with documented "
         "drift to failure, Section 4.8). All models use input window = 64 and "
-        "horizon h = 100, 3 seeds per cell. A key caveat: Transformer "
-        "baselines predict the horizon in a single supervised forward pass, "
-        "whereas AURAv2 generates the horizon auto-regressively; the two "
-        "evaluation protocols are therefore not strictly commensurable, with "
-        "the direct-horizon protocol being structurally easier.")
+        "horizon h = 100, 3 seeds per cell. Caveat: Transformer baselines "
+        "predict the horizon in a single supervised forward pass, whereas "
+        "AURAv2 generates the horizon auto-regressively; Section 4.10 "
+        "addresses this via a protocol-matched AURAv2-direct control.")
     _add_para(doc,
         "Table 11. Phase 19 - AURAv2 (n = 10) vs PatchTST / Informer / "
         "Autoformer (n = 3) on two non-stationary tasks, RMSE at horizon "
@@ -707,6 +706,64 @@ def make_article(doc_path, data):
         "structurally recurrent (synthetic regime switches), while modern "
         "attention-based direct-horizon models dominate on real sensor "
         "non-stationarity that does not match that structure.")
+
+    # 4.10 Apples-to-apples: AURAv2 in direct multi-step mode
+    _add_heading(doc,
+        "4.10 Apples-to-apples: AURAv2 in direct multi-step mode", level=3)
+    _add_para(doc,
+        "A referee concern on Section 4.9 is that the auto-regressive vs "
+        "direct-horizon protocol gap confounds any architectural comparison. "
+        "We address this directly by replacing AURAv2's single-step readout "
+        "with a multi-step head: a Linear(2H, 100) mapping the final hidden "
+        "and slow-memory state [h_T, m_T] to the full horizon in one forward "
+        "pass. The AURA mechanism (trainable W, gain controller, edge-of-"
+        "chaos dynamics) is unchanged; only the output stage is modified. "
+        "Loss is now MSE over the whole horizon. This is the exact protocol "
+        "used by the Transformer baselines. We rerun 2 tasks x 2 controllers "
+        "x 10 seeds = 40 runs (6041s CPU).")
+    _add_para(doc,
+        "Table 12. Phase 19ter - AURAv2-direct (same multi-step protocol "
+        "as Transformers) vs Phase 19 Transformer baselines, RMSE at "
+        "horizon 100, Welch t-test vs AURAv2-direct-fixed.", bold=True)
+    _add_table(doc,
+        ["Task", "AURAv2-direct", "PatchTST", "Informer", "Autoformer"],
+        [
+            ["regime_switch_3",
+             "1.731 +/- 0.130 (fixed) / 1.795 +/- 0.071 (ent.)",
+             "2.119 (d=-2.93, p=0.023)",
+             "1.266 (d=+3.88, p<1e-4)",
+             "1.198 (d=+4.54, p<1e-6)"],
+            ["nab_machine_temp",
+             "1.552 +/- 0.146 (fixed) / 1.508 +/- 0.197 (ent.)",
+             "0.427 (d=+8.54, p<1e-8)",
+             "0.467 (d=+8.24, p<1e-8)",
+             "0.489 (d=+8.07, p<1e-8)"],
+        ],
+        widths=[1.2, 1.9, 1.2, 1.2, 1.2])
+    _add_para(doc,
+        "Two findings. First, the protocol was not the main driver of the "
+        "gap in Section 4.9. On the real NAB task, Transformers still beat "
+        "AURAv2-direct by roughly 3x (d > 8, p < 1e-8); the architectural "
+        "advantage of attention over a single compressed recurrent state is "
+        "genuine on long-range, sparse-anomaly data. Second, and perhaps "
+        "more interesting, the comparison is unfavourable to the direct "
+        "protocol for AURAv2 itself: on regime_switch_3, AURAv2-direct-fixed "
+        "degrades to 1.73 from the 1.50 of AURAv2-auto-regressive "
+        "(Sections 4.5, 4.9); AURAv2-direct-entropy degrades to 1.80 from "
+        "the 1.10 of AURAv2-auto-regressive. The auto-regressive protocol "
+        "was in fact an architectural advantage for AURAv2, not a handicap: "
+        "the gain controller operates step by step on the model's own "
+        "volatility, a signal that only exists when predictions are emitted "
+        "one at a time. In the direct-horizon mode, the controller runs "
+        "only during the input window and then stops, losing exactly the "
+        "online-adaptation mechanism that this paper studies. Consequently, "
+        "Section 4.9's AURAv2-auto-regressive results remain the fair "
+        "architectural comparison for AURAv2 as a method, with this section "
+        "serving as a protocol-matched control. The corrected summary: "
+        "AURAv2-auto-regressive is competitive with Informer and Autoformer "
+        "on structured-recurrent non-stationarity (Section 4.9); no AURAv2 "
+        "variant - auto-regressive or direct - closes the gap to "
+        "Transformers on real industrial-sensor data.")
 
     # 5. Limitations
     _add_heading(doc, "5. Limitations", level=2)
@@ -1716,6 +1773,59 @@ def make_report(doc_path, data):
         "sparse et quasi-periodique longue portee (NAB industriel). "
         "L'article integre ce resultat en Section 4.9.")
 
+    # 4septies - Phase 19ter AURAv2 direct multi-step (apples-to-apples)
+    _add_heading(doc,
+        "4septies. AURAv2-direct apples-to-apples Phase 19ter",
+        level=2)
+    _add_para(doc,
+        "Objectif : reponse au caveat methodologique de la Phase 19. On "
+        "remplace la readout single-step d'AURAv2 par une tete Linear(2H, "
+        "100) qui predit l'horizon complet en une passe, exactement comme "
+        "les Transformers. Le mecanisme AURA (W trainable, controleur gain, "
+        "edge-of-chaos) est inchange ; seule la sortie change. 40 runs, "
+        "6041s CPU.")
+    _add_para(doc,
+        "Table 4septies.1 - Phase 19ter : AURAv2-direct (meme protocole "
+        "que Transformers) vs Phase 19 baselines (d / p vs AURAv2-direct-"
+        "fixed).", bold=True)
+    _add_table(doc,
+        ["Tache", "AURAv2-direct fixed", "AURAv2-direct ent.",
+         "PatchTST", "Informer", "Autoformer"],
+        [
+            ["regime_switch_3", "1.731+-0.130", "1.795+-0.071",
+             "2.119 (d=-2.93, p=0.023)",
+             "1.266 (d=+3.88, p<1e-4)",
+             "1.198 (d=+4.54, p<1e-6)"],
+            ["nab_machine_temp", "1.552+-0.146", "1.508+-0.197",
+             "0.427 (d=+8.54, p<1e-8)",
+             "0.467 (d=+8.24, p<1e-8)",
+             "0.489 (d=+8.07, p<1e-8)"],
+        ],
+        widths=[1.3, 1.0, 1.0, 1.1, 1.1, 1.1])
+    _add_para(doc, "Interpretation :", bold=True)
+    _add_para(doc,
+        "  - Le protocole n'etait PAS la cause principale du gap NAB. "
+        "Les Transformers continuent de battre AURAv2-direct ~3x (d>8, "
+        "p<1e-8). Avantage architectural de l'attention sur etat recurrent "
+        "compresse pour les series longues.")
+    _add_para(doc,
+        "  - Decouverte majeure : sur regime_switch_3, AURAv2-direct "
+        "DEGRADE AURAv2 (1.73 fixed / 1.80 entropy) par rapport a "
+        "AURAv2-autoregressif (1.50 fixed / 1.10 entropy). Le protocole "
+        "autoregressif etait un AVANTAGE architectural pour AURAv2, pas "
+        "un handicap. Explication : le controleur de gain depend de la "
+        "volatilite des sorties au pas-par-pas ; en mode direct il ne "
+        "tourne que sur la fenetre d'entree puis s'arrete, perdant "
+        "exactement le mecanisme d'adaptation online etudie dans le papier.")
+    _add_para(doc,
+        "  - Consequence pour l'article : la Section 4.9 (AURAv2-"
+        "autoregressif vs Transformers) reste la comparaison architecturale "
+        "juste pour AURAv2 en tant que methode. Phase 19ter sert de "
+        "controle protocole-matched. Conclusion revisee : AURAv2-"
+        "autoregressif competitif avec Informer/Autoformer sur non-stat "
+        "structuree ; aucune variante AURAv2 ne ferme le gap aux "
+        "Transformers sur donnees NAB reelles.")
+
     # 5. ETTh1 + datasets reels (13, 14, 15)
     _add_heading(doc, "5. Resultats sur donnees reelles", level=1)
     p10b = data["p10b_agg"]
@@ -1840,6 +1950,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  scripts/phase17_online_drift.py - Phase 17 (40 runs)")
     _add_para(doc, "  scripts/phase18_real_nonstat.py - Phase 18 (60 runs)")
     _add_para(doc, "  scripts/phase19_modern_baselines.py - Phase 19 (18 runs)")
+    _add_para(doc, "  scripts/phase19ter_aura_direct_h100.py - Phase 19ter (40 runs)")
     _add_para(doc, "  scripts/make_main_figure.py - Figure 1")
     _add_para(doc, "  scripts/make_article_docx.py - ce document et l'article")
     _add_para(doc, "Donnees :")
@@ -1847,7 +1958,7 @@ def make_report(doc_path, data):
     _add_para(doc, "  data/sunspots.csv - SILSO monthly")
     _add_para(doc, "  data/nyc_taxi.csv - Numenta NAB")
     _add_para(doc, "Resultats :")
-    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18,19}/ - CSV + logs")
+    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18,19,19ter}/ - CSV + logs")
     _add_para(doc, "Figures :")
     _add_para(doc, "  docs/figures/main_result.{pdf,png}")
 

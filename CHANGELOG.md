@@ -4,6 +4,28 @@ Format : `YYYY-MM-DD — [phase] action. Raison. Impact.`
 
 ## 2026-12-14
 
+### Phase 19ter — AURAv2-direct apples-to-apples
+- **[phase 19ter]** Réponse au caveat méthodo de Phase 19 : AURAv2 modifié avec
+  tête directe `Linear(2H, 100)` pour prédire l'horizon en une passe, comme les
+  Transformers. Mécanisme AURA (W, contrôleur, edge-of-chaos) inchangé.
+  2 tâches × 2 contrôleurs × 10 seeds = 40 runs, 6041s CPU.
+  - **regime_switch_3** : AURAv2-direct-fixed 1.731 ± 0.130 ; bat PatchTST 2.119
+    (d=-2.93, p=0.023), perd contre Informer 1.266 (d=+3.88, p<1e-4) et
+    Autoformer 1.198 (d=+4.54, p<1e-6).
+  - **nab_machine_temp** : AURAv2-direct-fixed 1.552 ± 0.146 ; tous Transformers
+    gagnent ~3× (d>8, p<1e-8).
+  - **Découverte** : AURAv2-direct DÉGRADE AURAv2 sur regime_switch_3 (1.73 vs
+    1.50 autoregressif fixed ; 1.80 vs 1.10 autoregressif entropy). Le protocole
+    autoregressif était un AVANTAGE architectural pour AURAv2, pas un handicap.
+    Raison : le contrôleur de gain tourne pas-par-pas sur la volatilité des
+    sorties, mécanisme absent en mode direct.
+  - **Conclusion révisée** : AURAv2-autoregressif (§4.9) reste la comparaison
+    architecturale juste. Sur non-stat structurée synthétique, AURAv2-autoreg
+    est compétitif avec Informer/Autoformer ; sur NAB réel, aucune variante
+    AURAv2 ne ferme le gap.
+  Intégré article §4.10 + §4.9 (caveat corrigé), rapport §4septies, inventaire.
+  Script : `scripts/phase19ter_aura_direct_h100.py`.
+
 ### Phase 19 — Baselines modernes (Axe 3 roadmap)
 - **[phase 19]** PatchTST + Informer + Autoformer (neuralforecast/Nixtla) sur
   2 tâches × 3 modèles × 3 seeds = 18 runs, 5369s CPU total.
