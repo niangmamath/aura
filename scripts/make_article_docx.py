@@ -170,8 +170,15 @@ def make_article(doc_path, data):
         "ambient-temperature and machine-temperature failures), the entropy "
         "controller ties fixed on one, trends positive non-significantly on a "
         "second, and loses significantly on a third (d = -0.81, p = 0.034). "
-        "We view this as a well-scoped positive result with a causal mechanism "
-        "and a precisely delimited domain of validity.")
+        "Against three modern Transformer forecasters (PatchTST, Informer, "
+        "Autoformer), AURAv2-entropy beats PatchTST and is statistically "
+        "indistinguishable from Informer and Autoformer on synthetic "
+        "regime-switching, with roughly 100x fewer parameters and running on "
+        "CPU; on real industrial-sensor data all three Transformers dominate "
+        "AURAv2 by a factor of about 4 (d > 2.68, p < 1e-4), a gap that "
+        "persists when AURAv2 is placed in the same direct-horizon protocol "
+        "as the Transformers. We view this as a well-scoped positive result "
+        "with a causal mechanism and a precisely delimited domain of validity.")
 
     # 1. Introduction
     _add_heading(doc, "1. Introduction", level=2)
@@ -219,13 +226,22 @@ def make_article(doc_path, data):
         "evolution via a self-stabilizing feedback loop between output volatility "
         "and tanh non-saturation.")
     _add_para(doc,
+        "  - A comparison against three modern Transformer forecasters "
+        "(PatchTST, Informer, Autoformer) on both synthetic and real "
+        "non-stationary data, and a protocol-matched direct-horizon AURAv2 "
+        "control confirming that the observed differences are architectural, "
+        "not artifacts of the auto-regressive vs direct-horizon protocol.")
+    _add_para(doc,
         "  - An explicit, honest scope statement: on four quasi-periodic real "
         "benchmarks (ETTh1/h2, ETTm1, sunspots), AURAv2 is outperformed by vanilla "
         "RNN and GRU, and on three real-world non-stationary NAB series the "
         "entropy controller does not reproduce the synthetic benefit (one tie, "
-        "one non-significant trend, one significant loss with d = -0.81). The "
-        "method helps on recurrent, structured non-stationarity seen in "
-        "training, not on periodic data nor on sparse anomaly-type ruptures.")
+        "one non-significant trend, one significant loss with d = -0.81). "
+        "Against modern Transformer baselines, AURAv2 is competitive on "
+        "synthetic structured non-stationarity but dominated on real "
+        "industrial-sensor data. The method helps on recurrent, structured "
+        "non-stationarity seen in training, not on periodic data, sparse "
+        "anomaly-type ruptures, or long-range real industrial drift.")
 
     # 2. Model
     _add_heading(doc, "2. The AURAv2 architecture", level=2)
@@ -667,6 +683,16 @@ def make_article(doc_path, data):
         "predict the horizon in a single supervised forward pass, whereas "
         "AURAv2 generates the horizon auto-regressively; Section 4.10 "
         "addresses this via a protocol-matched AURAv2-direct control.")
+    _add_figure(doc, FIGURES / "phase19_comparison.png",
+                "Figure 2. AURAv2 (auto-regressive and direct variants) "
+                "versus PatchTST, Informer and Autoformer on synthetic "
+                "regime_switch_3 (left) and real nab_machine_temp (right). "
+                "AURA family in blue, Transformer baselines in red. Boxes: "
+                "quartiles; diamonds: mean; points: individual seeds. "
+                "AURAv2-AR-entropy ties Informer and Autoformer on the "
+                "synthetic task; Transformers dominate on the real task "
+                "regardless of AURAv2 protocol.",
+                width_in=6.4)
     _add_para(doc,
         "Table 11. Phase 19 - AURAv2 (n = 10) vs PatchTST / Informer / "
         "Autoformer (n = 3) on two non-stationary tasks, RMSE at horizon "
@@ -894,6 +920,33 @@ def make_article(doc_path, data):
         "The absence of an informative "
         "'random' baseline in most of the above work also motivates our causal "
         "ablation (Section 4.4), which to our knowledge is novel in this family.")
+
+    # 6bis. Reproducibility Statement
+    _add_heading(doc, "6bis. Reproducibility Statement", level=2)
+    _add_para(doc,
+        "All experiments reported in this paper were run on a single CPU "
+        "(Intel x86-64, 32 GB RAM) with PyTorch >= 2.0 and Python 3.14. "
+        "Each run uses a deterministic seed set via src/seeding.py, which "
+        "fixes the Python, NumPy and PyTorch RNGs. The complete set of 15 "
+        "experimental phases (Phases 3 through 19ter, 643 individual runs, "
+        "approximately 25 CPU hours total) can be reproduced from the "
+        "public repository: each scripts/phaseXX_*.py file is self-"
+        "contained, re-generates its data from fixed-seed synthetic "
+        "generators or downloads the public NAB / ETT / SILSO series "
+        "via scripts/download_data.py (SHA256 checksums embedded), trains "
+        "all required models, and writes a raw-results CSV to "
+        "results/phaseXX/. All statistical tests in the paper (Welch "
+        "t-tests, Cohen's d) are recomputed from these CSVs by "
+        "scripts/make_article_docx.py, which also regenerates both the "
+        "article PDF/DOCX and the detailed French-language rapport. The "
+        "AURA mechanism itself is released as a pip-installable package "
+        "aura-rnn (v0.1.0, MIT license) with a three-level API "
+        "(sklearn-like forecaster, nn.Module encoder, standalone "
+        "controllers) and 6 smoke tests. Modern-baseline comparisons "
+        "(Phase 19) use the public Nixtla neuralforecast library with "
+        "default hyperparameters and are therefore independent of the "
+        "AURAv2 implementation. No GPU, no proprietary data, no manual "
+        "tuning per seed; the full pipeline terminates deterministically.")
 
     # 7. Conclusion
     _add_heading(doc, "7. Conclusion", level=2)
