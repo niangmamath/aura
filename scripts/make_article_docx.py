@@ -136,12 +136,20 @@ _WORD_SUBS = [
 _SIMPLE_SUBS = [
     (" * ", " · "),
     ("H x H", "H × H"), ("2H x 2H", "2H × 2H"),
+    ("training x test", "training × test"),
+    ("stationary x non-stationary", "stationary × non-stationary"),
+    ("] x State", "] × State"), ("I x A", "I × A"),
+    ("L_phi", "L_φ"),
+    ("J_t^full", "J_tᶠᵘˡˡ"), ("λ_max^full", "λ_maxᶠᵘˡˡ"),
+    ("λ_max^h", "λ_maxʰ"),
     (" <= ", " ≤ "), ("<=", "≤"),
     (" >= ", " ≥ "), (">=", "≥"),
     (" != ", " ≠ "),
     (" ~= ", " ≈ "), ("~=", "≈"),
     (" -> ", " → "), ("->", "→"),
-    (" in ", " ∈ "), (" subset ", " ⊆ "),
+    (" subset ", " ⊆ "),
+    ("2 tasks x 2", "2 tasks × 2"), ("2 controllers x 10", "2 controllers × 10"),
+    (" tasks x ", " tasks × "), (" x 10 seeds", " × 10 seeds"),
     ("sqrt(", "√("), ("+/-", "±"),
     ("tanh^2", "tanh²"), ("^2", "²"), ("^3", "³"), ("^T", "ᵀ"),
     ("||", "‖"), ("...", "…"),
@@ -153,12 +161,14 @@ def _prettify(text: str) -> str:
     """Replace ASCII math tokens with Unicode for prose paragraphs."""
     if not text:
         return text
-    # First: simple operator substitutions
-    for a, b in _SIMPLE_SUBS:
-        text = text.replace(a, b)
-    # Then: word-boundary Greek letters so 'beta' matches but 'beta_' etc. also safe
+    # First: word-boundary Greek letters so later patterns can refer to λ/β/etc.
     for pat, rep in _WORD_SUBS:
         text = _re.sub(pat, rep, text)
+    # Then: simple operator substitutions
+    for a, b in _SIMPLE_SUBS:
+        text = text.replace(a, b)
+    # Contextual 'in' -> '∈' only in math contexts (followed by bracket, R^, or set notation)
+    text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
     return text
 
 
