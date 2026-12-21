@@ -765,7 +765,7 @@ def make_article(doc_path, data):
         "the task on which the controller's benefit is largest, Section 4.5) "
         "and nab_machine_temp (real industrial-motor sensor with documented "
         "drift to failure, Section 4.8). All models use input window = 64 and "
-        "horizon h = 100, 3 seeds per cell. Caveat: Transformer baselines "
+        "horizon h = 100, with n = 10 seeds per Transformer on regime_switch_3 (Phase 19bis) and n = 3 seeds per Transformer on nab_machine_temp (Phase 19). Caveat: Transformer baselines "
         "predict the horizon in a single supervised forward pass, whereas "
         "AURAv2 generates the horizon auto-regressively; Section 4.10 "
         "addresses this via a protocol-matched AURAv2-direct control.")
