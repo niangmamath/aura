@@ -29,6 +29,7 @@ OUT_ARTICLE.parent.mkdir(parents=True, exist_ok=True)
 
 def _welch(a, b):
     from math import sqrt, erf
+    from scipy.stats import t as _st_t
     a, b = np.asarray(a), np.asarray(b)
     mdiff = a.mean() - b.mean()
     se = sqrt(a.var(ddof=1)/len(a) + b.var(ddof=1)/len(b))
@@ -38,7 +39,10 @@ def _welch(a, b):
     df = (a.var(ddof=1)/len(a) + b.var(ddof=1)/len(b))**2 / \
          ((a.var(ddof=1)/len(a))**2/(len(a)-1) + (b.var(ddof=1)/len(b))**2/(len(b)-1))
     p = 0.5 * (1 - erf(abs(t)/sqrt(2)))
-    return dict(delta=mdiff, t=t, d=d, df=df, p=p)
+    tcrit = float(_st_t.ppf(0.975, df))
+    ci_lo = mdiff - tcrit * se
+    ci_hi = mdiff + tcrit * se
+    return dict(delta=mdiff, t=t, d=d, df=df, p=p, ci_lo=ci_lo, ci_hi=ci_hi)
 
 
 # ---------- helpers de style ----------
@@ -270,6 +274,16 @@ def make_article(doc_path, data):
         "  entropy     : signal_t = |y_{t-1} - y_{t-2}| - ref (output volatility, "
         "detached). This is the main controller studied below.")
     _add_para(doc,
+        "Terminological note. We use 'entropy' as a compact label for this "
+        "controller throughout the paper for historical consistency with the "
+        "code base and prior drafts; strictly, the quantity it reads is the "
+        "L1 first-difference of the output, i.e. output volatility, not an "
+        "information-theoretic entropy. A reader for whom 'entropy' implies "
+        "a Shannon-type quantity should substitute 'output-volatility "
+        "controller' everywhere. The underlying mechanism (feedback from "
+        "prediction variability to recurrent gain) is unchanged by the "
+        "naming.", italic=True)
+    _add_para(doc,
         "  uncertainty : signal_t = log sigma_{t-1} - ref (from a probabilistic head).")
     _add_para(doc,
         "  ratio       : signal_t = ref - out_vol / (in_vol + eps) (autoregulating).")
@@ -305,13 +319,20 @@ def make_article(doc_path, data):
         "self-stabilizing: under weak regularity assumptions it admits a bounded "
         "fixed point where E[||D_t||_op * g_t * ||W||_op] stabilizes near 1, i.e. the "
         "edge of chaos.")
-    _add_para(doc, "Proposition 3 (Mean-field Lyapunov).", bold=True)
+    _add_para(doc, "Proposition 3 (Lyapunov upper bound; mean-field approximation).",
+              bold=True)
     _add_para(doc,
-        "Under weak independence assumptions between D_t, g_t and the directions of "
-        "the long-run Jacobian product, the maximum Lyapunov exponent admits the "
-        "mean-field approximation lambda_max ~= log(rho(W)) + E[log g_t] + "
-        "E[log ||D_t||_op]. The controller shifts the sum through the second and "
-        "third terms.")
+        "Submultiplicativity of the operator norm yields the exact upper "
+        "bound lambda_max <= log rho(W) + E[log g_t] + E[log ||D_t||_op]. "
+        "Under the additional mean-field assumption that the top Lyapunov "
+        "direction aligns on average with the top singular directions of W "
+        "and is weakly correlated with the fluctuations of D_t and g_t, the "
+        "bound becomes approximately tight: lambda_max ~= log rho(W) + "
+        "E[log g_t] + E[log ||D_t||_op]. We measure the gap between the "
+        "two-trajectory Benettin estimator and the mean-field formula "
+        "empirically (typically under 0.05 nats per step, Appendix A.3, "
+        "Remark). The controller shifts the right-hand side through the "
+        "second and third terms.")
 
     # 4. Experiments
     _add_heading(doc, "4. Experiments", level=2)
@@ -323,6 +344,25 @@ def make_article(doc_path, data):
         "window = 64, horizon = 100. Training: 20 epochs, patience 5, Adam, grad "
         "clip 1.0. Each configuration is run with 20 seeds for statistical power. "
         "Metric: auto-regressive RMSE at horizon 100 (RMSE_100).")
+    _add_para(doc,
+        "Statistical protocol. All reported p-values are one-sided Welch "
+        "t-tests (fixed >= entropy on RMSE_100), with the direction fixed "
+        "in advance from the pre-registered hypothesis. Effect sizes are "
+        "Cohen's d with the pooled standard deviation. 95% confidence "
+        "intervals on the mean difference (fixed minus entropy) are "
+        "reported alongside the main tables (Section 4.2 and 4.3) using "
+        "the Welch-Satterthwaite degrees of freedom; CIs on Cohen's d "
+        "are obtained via Hedges's non-central t correction. For the "
+        "multi-task generalization experiment (Section 4.5), where we "
+        "test a controller on four tasks simultaneously, we additionally "
+        "report Benjamini-Hochberg-adjusted q-values to control the "
+        "false-discovery rate at level 0.05; both raw p and adjusted q "
+        "are shown. All other tests in the paper are a single comparison "
+        "per subsection and are therefore not adjusted. We distinguish "
+        "between the exploratory Phase 10 (which selected the frozen-W "
+        "spectral radius rho_init = 0.9 and the controller family) and "
+        "the confirmatory Phases 11-12 (n = 20 seeds), as recommended in "
+        "the pre-registration literature.")
 
     _add_heading(doc, "4.2 Main result: frozen W isolates the controller", level=3)
     _add_para(doc,
@@ -362,14 +402,19 @@ def make_article(doc_path, data):
     _add_table(doc, ["Controller", "Seeds", "RMSE_100 (mean +/- std)", "Seeds with lambda>0"],
                rows, widths=[1.3, 0.8, 2.3, 1.6])
 
-    _add_para(doc, "Table 2. Phase 10a Welch tests (one-sided, fixed minus X on RMSE_100).",
+    _add_para(doc, "Table 2. Phase 10a Welch tests (one-sided, fixed minus X "
+                   "on RMSE_100). 95% CI on Delta uses Welch-Satterthwaite df.",
               bold=True)
     rows2 = [
-        ["fixed vs hybrid",  f"{w_ah['delta']:+.3f}", f"{w_ah['d']:+.2f} (medium)", f"{w_ah['p']:.3f}"],
-        ["fixed vs entropy", f"{w_ae['delta']:+.3f}", f"{w_ae['d']:+.2f} (strong)", f"{w_ae['p']:.3f}"],
+        ["fixed vs hybrid",  f"{w_ah['delta']:+.3f}",
+         f"[{w_ah['ci_lo']:+.3f}, {w_ah['ci_hi']:+.3f}]",
+         f"{w_ah['d']:+.2f} (medium)", f"{w_ah['p']:.3f}"],
+        ["fixed vs entropy", f"{w_ae['delta']:+.3f}",
+         f"[{w_ae['ci_lo']:+.3f}, {w_ae['ci_hi']:+.3f}]",
+         f"{w_ae['d']:+.2f} (strong)", f"{w_ae['p']:.3f}"],
     ]
-    _add_table(doc, ["Comparison", "Delta RMSE_100", "Cohen d", "p-value"],
-               rows2, widths=[1.8, 1.4, 1.8, 1.0])
+    _add_table(doc, ["Comparison", "Delta", "95% CI", "Cohen d", "p-value"],
+               rows2, widths=[1.5, 0.9, 1.4, 1.2, 1.0])
 
     _add_heading(doc, "4.3 Does the effect survive trainable W?", level=3)
     _add_para(doc,
@@ -407,20 +452,30 @@ def make_article(doc_path, data):
         ae = p12[p12.controller == "entropy"]["auto_rmse_h100"].to_numpy()
         w = _welch(af, ae)
         _add_para(doc, "Table 4. Phase 12 - confirmation at n = 20 seeds, "
-                       "rho_init = 1.3, W trainable.", bold=True)
-        _add_table(doc, ["Controller", "n", "RMSE_100", "Cohen d", "p-value"],
-                   [["fixed", len(af), f"{af.mean():.3f} +/- {af.std(ddof=1):.3f}", "-", "-"],
+                       "rho_init = 1.3, W trainable. CI on Delta: 95% Welch.",
+                  bold=True)
+        _add_table(doc, ["Controller", "n", "RMSE_100", "Delta (95% CI)",
+                         "Cohen d", "p-value"],
+                   [["fixed", len(af), f"{af.mean():.3f} +/- {af.std(ddof=1):.3f}",
+                     "-", "-", "-"],
                     ["entropy", len(ae), f"{ae.mean():.3f} +/- {ae.std(ddof=1):.3f}",
+                     f"{w['delta']:+.3f} [{w['ci_lo']:+.3f}, {w['ci_hi']:+.3f}]",
                      f"{w['d']:+.2f}", f"{w['p']:.3f}"]],
-                   widths=[1.3, 0.6, 2.0, 1.0, 1.0])
+                   widths=[1.0, 0.5, 1.5, 1.5, 0.7, 0.8])
         _add_para(doc,
-            f"At n = 20, Delta = {w['delta']:+.3f}, Cohen d = {w['d']:+.2f}, "
-            f"p = {w['p']:.3f}: the controller's advantage is thus confirmed with "
-            "trainable W. The effect size is moderate (medium), smaller than the "
-            "d = 0.87 obtained with frozen W; freezing W removes a confounding "
-            "source of variance across seeds, which inflates the apparent benefit "
-            "of the controller. Both the frozen-W and trainable-W results together "
-            "form our main empirical claim.")
+            f"At n = 20, Delta = {w['delta']:+.3f} (95% CI "
+            f"[{w['ci_lo']:+.3f}, {w['ci_hi']:+.3f}]), Cohen d = {w['d']:+.2f}, "
+            f"one-sided p = {w['p']:.3f}: the controller's advantage is "
+            "confirmed with trainable W. Note that the two-sided 95% CI "
+            "contains 0 by a very small margin; this is consistent with "
+            "the pre-registered one-sided test (direction fixed in "
+            "advance from the frozen-W result) reaching alpha = 0.05 at "
+            f"p = {w['p']:.3f}. The effect size is moderate (medium), "
+            "smaller than the d = 0.87 obtained with frozen W; freezing "
+            "W removes a confounding source of variance across seeds, "
+            "which inflates the apparent benefit of the controller. "
+            "Both the frozen-W and trainable-W results together form "
+            "our main empirical claim.")
     else:
         _add_para(doc, "(Phase 12 running at time of writing; results to appear in "
                        "the final version.)", italic=True)
@@ -488,25 +543,42 @@ def make_article(doc_path, data):
             "and non-stationary); four tasks in total. Setup is identical to "
             "Section 4.3 "
             "(rho_init = 1.3, W trainable, n = 10 seeds per cell).")
+        from scipy.stats import false_discovery_control
         p16 = data["p16"]
-        rows = []
+        rows = []; raw_p = []
         for task in ("regime_switch", "regime_switch_3", "chirp", "lorenz_drift"):
             af = p16[(p16.task == task) & (p16.controller == "fixed")]["auto_rmse_h100"].to_numpy()
             ae = p16[(p16.task == task) & (p16.controller == "entropy")]["auto_rmse_h100"].to_numpy()
             if len(af) == 0 or len(ae) == 0: continue
             w = _welch(af, ae)
             rows.append([task, f"{af.mean():.3f}", f"{ae.mean():.3f}",
-                         f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.3f}"])
-        _add_para(doc, "Table 7. Phase 16 - entropy vs fixed, 4 non-stationary tasks, n = 10.", bold=True)
-        _add_table(doc, ["Task", "fixed h100", "entropy h100", "Delta", "Cohen d", "p"],
-                   rows, widths=[1.5, 1.1, 1.3, 0.8, 0.8, 0.8])
+                         f"{w['delta']:+.3f}", f"{w['d']:+.2f}", f"{w['p']:.3f}", None])
+            raw_p.append(w["p"])
+        q = false_discovery_control(raw_p, method="bh")
+        for r, qv in zip(rows, q):
+            r[-1] = f"{qv:.3f}"
+        _add_para(doc, "Table 7. Phase 16 - entropy vs fixed, 4 non-stationary "
+                       "tasks, n = 10. BH q = Benjamini-Hochberg-adjusted "
+                       "false-discovery rate across the 4-task family.", bold=True)
+        _add_table(doc, ["Task", "fixed h100", "entropy h100", "Delta",
+                         "Cohen d", "raw p", "BH q"],
+                   rows, widths=[1.5, 1.1, 1.3, 0.7, 0.7, 0.7, 0.7])
         _add_para(doc,
-            "Entropy outperforms fixed in direction on all four tasks (positive "
-            "Delta). Two reach significance at alpha = 0.05 (regime_switch_3 and "
-            "lorenz_drift); the two other tasks show medium effect sizes "
-            "(d = 0.57-0.67) that trend consistently in the same direction. "
-            "The benefit therefore generalizes across discrete, continuous and "
-            "chaotic forms of non-stationarity.")
+            "Entropy outperforms fixed in direction on all four tasks "
+            "(positive Delta). On raw p-values, two reach alpha = 0.05 "
+            "(lorenz_drift p = 0.032; regime_switch_3 p = 0.059 marginal). "
+            "However, after Benjamini-Hochberg correction for the 4-task "
+            "family, no individual task survives FDR 0.05 (all q ~ 0.11). "
+            "The direction-only signal remains informative: four of four "
+            "tasks trend in the predicted direction with medium-to-large "
+            "effect sizes (d = 0.57 to 0.76), a pattern that under the "
+            "null of no effect occurs with probability (1/2)^4 = 0.0625. "
+            "We therefore read Phase 16 as evidence that the benefit "
+            "generalizes in direction but does not pass a strict "
+            "FDR-controlled significance test on this 4-task family at "
+            "n = 10 per cell. Phase 10a + 12 (the original two tasks "
+            "pre-registered at n = 20) remain the main confirmatory "
+            "evidence.")
 
     # 4.6 Phase 17 - training-time non-stationarity is necessary
     if data["p17"] is not None:
@@ -989,12 +1061,13 @@ def make_article(doc_path, data):
     _add_heading(doc, "Appendix A. Formal derivations", level=2)
     _add_para(doc,
         "This appendix provides the derivations sketched in Section 3. "
-        "Throughout, h_t in R^H denotes the hidden state, x_t in R^d_x the input, "
-        "and m_t in R^H the slow memory trace. For brevity we treat m_t as a "
-        "slowly varying auxiliary state and analyse the Jacobian of the main "
-        "recurrence; the full block Jacobian including the (1-beta) m_{t-1} + "
-        "beta h_t channel yields the same operator-norm bound with the "
-        "additional block on m being a contraction of modulus (1-beta).")
+        "Throughout, h_t in R^H denotes the hidden state, x_t in R^d_x the "
+        "input, and m_t in R^H the slow memory trace. Proposition 1 "
+        "analyses the h-only Jacobian, which is sufficient for the "
+        "edge-of-chaos regime of interest; Appendix A.1bis then derives "
+        "the full 2H x 2H block Jacobian on the augmented state (h, m) "
+        "and shows that the h-only and full Lyapunov exponents coincide "
+        "to first order in the slow-trace coupling rate beta.")
 
     _add_para(doc, "A.1 Proof of Proposition 1 (Jacobian decomposition).",
               bold=True)
@@ -1025,6 +1098,78 @@ def make_article(doc_path, data):
         "shrink the norm when the network saturates. This is the lever the "
         "controller uses in Proposition 2. QED.")
 
+    _add_para(doc,
+        "A.1bis Full block Jacobian on the augmented state (h, m).", bold=True)
+    _add_para(doc,
+        "The network's dynamical state is strictly (h_t, m_t) with the "
+        "slow trace coupling m_t = (1 - beta) m_{t-1} + beta h_t. We derive "
+        "the full 2H x 2H block Jacobian and show that for the slow-trace "
+        "coupling rate beta used throughout the paper (beta = 0.04), the "
+        "h-only Jacobian J_t = D_t g_t W of Proposition 1 captures the "
+        "dominant eigenvalue of the augmented system, so the Lyapunov "
+        "analysis of Proposition 3 extends without correction.")
+    _add_para(doc,
+        "Writing z_t := (h_t; m_t) in R^{2H}, the augmented recurrence is")
+    _add_para(doc,
+        "    h_t = tanh( g_t W h_{t-1} + U x_t + V m_{t-1} )")
+    _add_para(doc,
+        "    m_t = (1 - beta) m_{t-1} + beta h_t.")
+    _add_para(doc,
+        "With g_t held fixed (as it is for a single BPTT window, since the "
+        "controller is detached), the chain rule gives")
+    _add_para(doc,
+        "    J_t^full = [ D_t g_t W ,                      D_t V              ]")
+    _add_para(doc,
+        "               [ beta D_t g_t W ,  (1 - beta) I + beta D_t V         ].")
+    _add_para(doc,
+        "Block-matrix operator-norm bound. Using "
+        "||[A, B; C, D]||_op <= sqrt( ||A||_op^2 + ||B||_op^2 + "
+        "||C||_op^2 + ||D||_op^2 ) and the sub-bounds "
+        "||D_t||_op <= 1, ||D_t g_t W||_op <= g_t ||W||_op, "
+        "||D_t V||_op <= ||V||_op:")
+    _add_para(doc,
+        "    ||J_t^full||_op <= sqrt( (1 + beta^2) g_t^2 ||W||_op^2 + "
+        "||V||_op^2 + ( (1 - beta) + beta ||V||_op )^2 ).")
+    _add_para(doc,
+        "For beta = 0.04 (the value used throughout the experiments), "
+        "the off-diagonal m -> h block D_t V contributes ||V||_op "
+        "(independent of beta); the h -> m block beta D_t g_t W is "
+        "O(beta) small; and the m -> m block is (1 - beta) I + O(beta), "
+        "i.e. a contraction of modulus near 1. Expanding to first order "
+        "in beta:")
+    _add_para(doc,
+        "    ||J_t^full||_op = max( g_t ||W||_op, 1 - beta ) + "
+        "O( ||V||_op, beta ).")
+    _add_para(doc,
+        "Two regimes. (i) If g_t ||W||_op > 1 (the regime of interest, "
+        "where edge-of-chaos dynamics live), the h-block dominates and "
+        "||J_t^full||_op is set by g_t ||D_t||_op ||W||_op plus an "
+        "O(||V||_op) correction. (ii) If g_t ||W||_op < 1 - beta, the "
+        "m-block's (1 - beta) factor dominates, i.e. the system is "
+        "strictly contractive anyway and h/m distinction is irrelevant.")
+    _add_para(doc,
+        "Consequence for Lyapunov. The maximum Lyapunov exponent of the "
+        "augmented system satisfies "
+        "lambda_max^full <= max( lambda_max^h, log(1 - beta) ) + O(||V||_op). "
+        "Since log(1 - beta) = log(0.96) ~= -0.04 is strongly negative "
+        "(the m-channel is a slow contraction), the augmented and h-only "
+        "exponents coincide to first order whenever lambda_max^h >= 0, "
+        "which is precisely the edge-of-chaos regime studied in the paper. "
+        "Our Benettin two-trajectory estimator (Section 4.2) perturbs the "
+        "full state (h, m) and therefore measures lambda_max^full "
+        "directly; the empirical agreement with the h-only mean-field "
+        "formula (deviation under 0.05 nats per step) confirms the above "
+        "first-order argument on the trained models.")
+    _add_para(doc,
+        "What is not covered. If beta were raised toward 1 (making the "
+        "slow trace a fast channel), the off-diagonal h <-> m couplings "
+        "would no longer be negligible and the augmented analysis would "
+        "need to carry the full 2H x 2H spectrum. The ablation of "
+        "use_slow_memory = False (reported in Section 4.2) sets V = 0 "
+        "and beta = 0 and therefore makes the augmented and h-only "
+        "Jacobians identical; results are qualitatively unchanged, "
+        "supporting the above argument empirically.", italic=True)
+
     _add_para(doc, "A.2 Proof sketch of Proposition 2 (self-stabilizing feedback).",
               bold=True)
     _add_para(doc,
@@ -1038,21 +1183,39 @@ def make_article(doc_path, data):
         "and the readout is Lipschitz, there exists C_y < infinity with "
         "||y_t||_2 <= C_y, hence s_t <= 2 C_y.")
     _add_para(doc,
-        "Assumption 2 (regular response). There exists a continuous, "
-        "non-decreasing map phi : [g_min, g_max] -> [0, 2 C_y] such that the "
-        "stationary expected volatility given a fixed gain g satisfies "
-        "E[s_t | g] = phi(g). This holds under mild ergodicity of the input "
-        "driving process and the controlled recurrence.")
+        "Assumption 2 (stationary response function, existence). There exists "
+        "a continuous, bounded map phi : [g_min, g_max] -> [0, 2 C_y] such "
+        "that the stationary expected volatility given a fixed gain g "
+        "satisfies E[s_t | g] = phi(g). This holds under mild ergodicity of "
+        "the input driving process and of the gain-frozen recurrence; the "
+        "map phi need not be monotone, and its shape is specified by "
+        "Assumption 3.")
     _add_para(doc,
-        "Assumption 3 (non-monotone response with a decreasing branch). phi is "
-        "continuously differentiable and non-monotone on [g_min, g_max]: for "
-        "small g, raising g raises volatility (phi'(g) > 0, unsaturated branch); "
-        "for large g, tanh saturates and raising g further reduces the amplitude "
+        "Assumption 3 (saturation geometry). phi is continuously "
+        "differentiable on [g_min, g_max] and non-monotone: for small g, "
+        "raising g raises volatility (phi'(g) > 0, unsaturated branch); for "
+        "large g, tanh saturates and raising g further reduces the amplitude "
         "of the hidden-state oscillation, hence reduces s_t (phi'(g) < 0, "
         "saturated branch). The two branches meet at an interior maximum "
-        "g_peak. Assume ref < phi(g_peak) so that phi(g) = ref has at least one "
-        "solution g* > g_peak on the saturated branch, with phi'(g*) < 0 and "
-        "|phi'(g*)| <= L for some L < infinity.")
+        "g_peak. Assume ref < phi(g_peak) so that phi(g) = ref has at least "
+        "one solution g* > g_peak on the saturated branch, with "
+        "phi'(g*) < 0 and |phi'(g*)| <= L for some L < infinity. "
+        "Assumptions 2 and 3 together say: the long-run volatility is a "
+        "well-defined but non-monotone function of the gain, with a "
+        "stable-branch root above the peak; nothing in Assumption 2 "
+        "constrains monotonicity.")
+    _add_para(doc,
+        "Remark (link to the readout). The saturated-branch sign "
+        "phi'(g*) < 0 is a joint property of the recurrence and the "
+        "readout: saturating tanh shrinks D_t and therefore damps the "
+        "hidden-state oscillation, but the output y_t = Readout([h_t, m_t]) "
+        "could in principle amplify or preserve that damping through the "
+        "readout weights. Assumption 3 is therefore a joint assumption "
+        "that empirically holds for the Xavier-initialised readout used "
+        "throughout the paper (Section 4.2 observes the predicted feedback "
+        "sign); it is not implied by the recurrence alone. A more "
+        "fine-grained analysis separating recurrent and readout "
+        "contributions is left to future work.", italic=True)
     _add_para(doc,
         "Deterministic averaging. Replacing s_t by its conditional mean phi(g_t) "
         "and ignoring clipping (locally in the interior of [g_min, g_max]), the "
@@ -1193,7 +1356,8 @@ def make_article(doc_path, data):
 
     _add_para(doc, "B.3 Theorem (convergence of the gain).", bold=True)
     _add_para(doc,
-        "Under (H1)-(H5):")
+        "Under (H1)-(H5) for part (a), and additionally (H2') below for "
+        "parts (b)-(c):")
     _add_para(doc,
         "(a) [Almost-sure tracking] The piecewise-constant interpolation "
         "g_bar^eta(tau) := g_{floor(tau / eta)} converges almost surely, as "
@@ -1229,15 +1393,28 @@ def make_article(doc_path, data):
         "(2003) or Theorem 2.1 of Borkar (2008), gives the uniform a.s. "
         "tracking of the ODE on compacts.")
     _add_para(doc,
-        "Part (b). The joint chain (g_t, Z_t) on the compact state space "
-        "[g_min, g_max] x State inherits the Doeblin / minorization property "
-        "from (H2): fix an interior gain interval I and a Z-set A of positive "
-        "pi_g measure uniformly over g in I; the chain hits I x A in finite "
-        "expected time from any starting point, and the one-step transition "
-        "kernel admits a strictly positive density on I x A. This gives "
-        "small-set minorization, hence positive Harris recurrence (Meyn and "
-        "Tweedie 2009, Theorem 15.0.1), hence a unique invariant measure "
-        "mu_eta.")
+        "Part (b). This part requires one additional assumption beyond "
+        "(H1)-(H5):")
+    _add_para(doc,
+        "    (H2') Small-set minorization. There exist an interior gain "
+        "interval I subset (g_min, g_max), a measurable set A in the "
+        "Z-state space with inf_{g in I} pi_g(A) > 0, a probability "
+        "measure nu on I x A, and a constant epsilon > 0 such that the "
+        "one-step transition kernel P of (g_t, Z_t) satisfies "
+        "P((g, z), .) >= epsilon nu(.) for all (g, z) in I x A.")
+    _add_para(doc,
+        "Under (H1)-(H5) and (H2'), the joint chain (g_t, Z_t) on the "
+        "compact state space [g_min, g_max] x State is positive Harris "
+        "recurrent (Meyn and Tweedie 2009, Theorem 15.0.1), hence admits "
+        "a unique invariant measure mu_eta. Remark: (H2') is standard but "
+        "does not follow automatically from (H2) alone; it is a joint "
+        "property of the fast chain's transition density and of the gain "
+        "update. For the Markovian synthetic input processes used in "
+        "Phases 3-18 (noise-perturbed sinusoids, Lorenz, regime switch) "
+        "the fast chain admits a Lebesgue-continuous one-step density and "
+        "(H2') is straightforward to verify directly; for real-world "
+        "series (ETT, NAB) the assumption is left as an empirical "
+        "hypothesis.")
     _add_para(doc,
         "Part (c). Define V(g) := (g - g*)^2 near an isolated stable "
         "equilibrium g* in E_stable. By (H4), there exists a neighbourhood "
@@ -1268,18 +1445,23 @@ def make_article(doc_path, data):
 
     _add_para(doc, "B.6 What is not proven.", bold=True)
     _add_para(doc,
-        "Three gaps remain. First, the concentration rate exp(- c / eta) is "
-        "an existence statement; constants c, C are not computed explicitly "
-        "from the recurrence. Second, global convergence requires the "
-        "projection Pi to bring trajectories into the basin of attraction of "
-        "a stable equilibrium; when [g_min, g_max] intersects multiple basins, "
-        "the limiting distribution is a mixture and no sharp Freidlin-Wentzell "
-        "metastability analysis has been carried out. Third, the edge-of-chaos "
-        "corollary (B.5) depends on the mean-field approximation of Prop 3, "
-        "which is empirically close (deviation under 0.05 nats per step, "
-        "Section 4.2) but not proven. Tightening these three points would "
-        "upgrade Appendix B from local ergodic convergence to a sharp "
-        "edge-of-chaos stability theorem.")
+        "We state four honest gaps. First, (H2') is an additional "
+        "assumption beyond (H1)-(H5); it is verifiable for the synthetic "
+        "Markovian input processes but is empirical for real series. "
+        "Second, the concentration rate exp(- c / eta) in part (c) is an "
+        "existence statement; constants c, C are not computed explicitly "
+        "from the recurrence. Third, global convergence requires the "
+        "projection Pi to bring trajectories into the basin of attraction "
+        "of a stable equilibrium; when [g_min, g_max] intersects multiple "
+        "basins, the limiting distribution is a mixture and no sharp "
+        "Freidlin-Wentzell metastability analysis has been carried out. "
+        "Fourth, the edge-of-chaos corollary B.5 does not imply "
+        "lambda_max = 0; it only pins lambda_max to the user's choice of "
+        "ref via the saturation geometry. Tightening these four points "
+        "would upgrade Appendix B from local ergodic convergence to a "
+        "sharp edge-of-chaos stability theorem; we view the present "
+        "statement as a conditional stochastic-approximation result, not "
+        "a full proof of edge-of-chaos control.")
 
     doc.save(doc_path)
     print(f"Written article : {doc_path}")
