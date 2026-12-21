@@ -150,8 +150,12 @@ _SIMPLE_SUBS = [
     (" subset ", " ⊆ "),
     ("2 tasks x 2", "2 tasks × 2"), ("2 controllers x 10", "2 controllers × 10"),
     (" tasks x ", " tasks × "), (" x 10 seeds", " × 10 seeds"),
+    ("] x Etat", "] × Etat"), ("train x test", "train × test"),
+    (" taches x ", " taches × "), (" datasets x ", " datasets × "),
+    (" reels x ", " reels × "), (" controleurs x ", " controleurs × "),
+    ("stat x non-stat", "stat × non-stat"),
     ("sqrt(", "√("), ("+/-", "±"),
-    ("tanh^2", "tanh²"), ("^2", "²"), ("^3", "³"), ("^T", "ᵀ"),
+    ("tanh^2", "tanh²"), ("^2", "²"), ("^3", "³"), ("^T", "ᵀ"), ("^H", "ᴴ"),
     ("||", "‖"), ("...", "…"),
     ("_infty", "_∞"), ("in [0, 1]", "∈ [0, 1]"),
 ]
@@ -162,6 +166,36 @@ _SUB_LETTER = {
     "a":"ₐ","e":"ₑ","h":"ₕ","i":"ᵢ","j":"ⱼ","k":"ₖ","l":"ₗ","m":"ₘ",
     "n":"ₙ","o":"ₒ","p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ","v":"ᵥ","x":"ₓ",
 }
+_SUP_DIGIT = str.maketrans("0123456789+-=()", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾")
+_SUP_LETTER = {
+    "a":"ᵃ","b":"ᵇ","c":"ᶜ","d":"ᵈ","e":"ᵉ","f":"ᶠ","g":"ᵍ","h":"ʰ",
+    "i":"ⁱ","j":"ʲ","k":"ᵏ","l":"ˡ","m":"ᵐ","n":"ⁿ","o":"ᵒ","p":"ᵖ",
+    "r":"ʳ","s":"ˢ","t":"ᵗ","u":"ᵘ","v":"ᵛ","w":"ʷ","x":"ˣ","y":"ʸ","z":"ᶻ",
+    "A":"ᴬ","B":"ᴮ","D":"ᴰ","E":"ᴱ","G":"ᴳ","H":"ᴴ","I":"ᴵ","J":"ᴶ",
+    "K":"ᴷ","L":"ᴸ","M":"ᴹ","N":"ᴺ","O":"ᴼ","P":"ᴾ","R":"ᴿ","T":"ᵀ",
+    "U":"ᵁ","V":"ⱽ","W":"ᵂ",
+}
+
+
+def _to_superscript(s: str) -> str | None:
+    out = []
+    for ch in s:
+        if ch.isdigit() or ch in "+-=()":
+            out.append(ch.translate(_SUP_DIGIT))
+        elif ch in _SUP_LETTER:
+            out.append(_SUP_LETTER[ch])
+        elif ch == "×":
+            out.append("ˣ")
+        elif ch in " _":
+            continue  # flatten '_' and spaces inside a superscript
+        else:
+            return None
+    return "".join(out)
+
+
+def _sup_brace(m):
+    r = _to_superscript(m.group(1))
+    return r if r is not None else m.group(0)
 
 
 def _to_subscript(s: str) -> str | None:
@@ -201,17 +235,19 @@ def _prettify(text: str) -> str:
     # Then: simple operator substitutions
     for a, b in _SIMPLE_SUBS:
         text = text.replace(a, b)
+    # Superscripts FIRST (so `^{d_y}` flattens cleanly before subscript pass)
+    text = _re.sub(r"\^\{([^}]+)\}", _sup_brace, text)
     # Subscripts in braces: _{t-1}, _{ii}, _{t,i}, _{op}, _{t+1}, etc.
     text = _re.sub(r"_\{([A-Za-z0-9+\-,]+)\}", _sub_brace, text)
     # Subscripts short word tokens: _max, _min, _op, _t, _i, _1, _ii (no braces)
     text = _re.sub(r"_(max|min|op|out|init|final|ii|bar|peak|t|i|j|k|n|y|x|s|r|u|v|l|m|h|a|e|o|p|g|1|2|3|4|5|6|7|8|9|0)\b", _sub_token, text)
     # Fix comma-separated coord subscripts following an already-converted subscript letter
     text = text.replace("ₜ,ii", "ₜ,ᵢᵢ").replace("ₜ,i", "ₜ,ᵢ")
-    # Superscripts in braces: R^{H × H} -> ℝ^(H×H), R^{2H} -> ℝ^(2H)
-    text = _re.sub(r"\bR\^\{([^}]+)\}", lambda m: "ℝ^(" + m.group(1).replace(" ", "") + ")", text)
-    text = text.replace("R^H", "ℝ^H").replace("R^{H}", "ℝ^H")
+    # R + superscript -> ℝ
+    text = _re.sub(r"\bR([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᴬ-ᵂᵀᴴᴵ-ᴾᴼᴿᵁⱽᵂᵃ-ᶻ]+)", r"ℝ\1", text)
+    text = text.replace("R^H", "ℝᴴ").replace("ℝ^H", "ℝᴴ")
     # Contextual 'in' -> '∈' only in math contexts
-    text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
+    text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|ℝ|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
     # Minus sign: a space/bracket-minus-digit pattern often means a signed number
     text = _re.sub(r"(?<=[\s\(=\[])-(?=\d)", "−", text)
     # Numeric ranges "0 - 70" -> "0–70"
