@@ -157,6 +157,40 @@ _SIMPLE_SUBS = [
 ]
 
 
+_SUB_DIGIT = str.maketrans("0123456789+-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎")
+_SUB_LETTER = {
+    "a":"ₐ","e":"ₑ","h":"ₕ","i":"ᵢ","j":"ⱼ","k":"ₖ","l":"ₗ","m":"ₘ",
+    "n":"ₙ","o":"ₒ","p":"ₚ","r":"ᵣ","s":"ₛ","t":"ₜ","u":"ᵤ","v":"ᵥ","x":"ₓ",
+}
+
+
+def _to_subscript(s: str) -> str | None:
+    """Return Unicode subscript form of s, or None if any char cannot be subscripted."""
+    out = []
+    for ch in s:
+        if ch.isdigit() or ch in "+-=()":
+            out.append(ch.translate(_SUB_DIGIT))
+        elif ch.lower() in _SUB_LETTER:
+            out.append(_SUB_LETTER[ch.lower()])
+        elif ch == ",":
+            out.append(",")  # keep comma as-is inside a subscript
+        else:
+            return None
+    return "".join(out)
+
+
+def _sub_brace(m):
+    inner = m.group(1)
+    r = _to_subscript(inner)
+    return r if r is not None else m.group(0)
+
+
+def _sub_token(m):
+    tok = m.group(1)
+    r = _to_subscript(tok)
+    return r if r is not None else m.group(0)
+
+
 def _prettify(text: str) -> str:
     """Replace ASCII math tokens with Unicode for prose paragraphs."""
     if not text:
@@ -167,8 +201,18 @@ def _prettify(text: str) -> str:
     # Then: simple operator substitutions
     for a, b in _SIMPLE_SUBS:
         text = text.replace(a, b)
-    # Contextual 'in' -> '∈' only in math contexts (followed by bracket, R^, or set notation)
+    # Subscripts in braces: _{t-1}, _{ii}, _{t,i}, _{op}, _{t+1}, etc.
+    text = _re.sub(r"_\{([A-Za-z0-9+\-,]+)\}", _sub_brace, text)
+    # Subscripts short word tokens: _max, _min, _op, _t, _i, _1, _ii (no braces)
+    text = _re.sub(r"_(max|min|op|out|init|final|ii|bar|peak|t|i|j|k|n|y|x|s|r|u|v|l|m|h|a|e|o|p|g|1|2|3|4|5|6|7|8|9|0)\b", _sub_token, text)
+    # Fix comma-separated coord subscripts following an already-converted subscript letter
+    text = text.replace("ₜ,ii", "ₜ,ᵢᵢ").replace("ₜ,i", "ₜ,ᵢ")
+    # Contextual 'in' -> '∈' only in math contexts
     text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
+    # Minus sign: a space/bracket-minus-digit pattern often means a signed number
+    text = _re.sub(r"(?<=[\s\(=\[])-(?=\d)", "−", text)
+    # Numeric ranges "0 - 70" -> "0–70"
+    text = _re.sub(r"(\d)\s*-\s*(\d)", r"\1–\2", text)
     return text
 
 
