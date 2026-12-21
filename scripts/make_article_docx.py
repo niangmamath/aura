@@ -780,18 +780,20 @@ def make_article(doc_path, data):
                 "regardless of AURAv2 protocol.",
                 width_in=6.4)
     _add_para(doc,
-        "Table 11. Phase 19 - AURAv2 (n = 10) vs PatchTST / Informer / "
-        "Autoformer (n = 3) on two non-stationary tasks, RMSE at horizon "
-        "100, mean +/- std; Welch t-test vs the stronger AURAv2 controller "
-        "per task.", bold=True)
+        "Table 11. Phase 19/19bis - AURAv2 (n = 10) vs PatchTST / Informer / "
+        "Autoformer on two non-stationary tasks, RMSE at horizon 100, "
+        "mean +/- std; Welch t-test vs the stronger AURAv2 controller per "
+        "task (one-sided, AURAv2 better); q = BH-corrected p (3 tests on "
+        "regime_switch_3). n = 10 for Transformers on regime_switch_3 "
+        "(Phase 19bis); n = 3 on nab_machine_temp (Phase 19).", bold=True)
     _add_table(doc,
         ["Task", "AURAv2 (best ctrl)", "PatchTST", "Informer", "Autoformer"],
         [
             ["regime_switch_3",
-             "1.103 +/- 0.459 (entropy)",
-             "2.119 +/- 0.143 (d=-2.42, p<.001)",
-             "1.266 +/- 0.058 (d=-0.39, p=0.30)",
-             "1.198 +/- 0.012 (d=-0.23, p=0.53)"],
+             "1.103 +/- 0.459 (entropy, n=10)",
+             "2.076 +/- 0.094 (d=-2.94, p<1e-4, q<1e-3)",
+             "1.340 +/- 0.141 (d=-0.70, p=0.073, q=0.11)",
+             "1.187 +/- 0.015 (d=-0.26, p=0.29, q=0.29)"],
             ["nab_machine_temp",
              "1.754 +/- 0.521 (fixed)",
              "0.427 +/- 0.000 (d=+2.81, p<.001)",
@@ -801,9 +803,11 @@ def make_article(doc_path, data):
         widths=[1.3, 1.6, 1.2, 1.2, 1.2])
     _add_para(doc,
         "Two complementary findings emerge. On the synthetic regime-switching "
-        "task, AURAv2-entropy (1.103) outperforms PatchTST by a wide margin "
-        "(Cohen's d = -2.42, p < 0.001) and is statistically indistinguishable "
-        "from Informer (p = 0.30) and Autoformer (p = 0.53), despite using "
+        "task (n = 10 per Transformer, Phase 19bis), AURAv2-entropy (1.103) "
+        "outperforms PatchTST by a wide margin (Cohen's d = -2.94, "
+        "p < 1e-4, q < 1e-3) and remains statistically indistinguishable "
+        "from Informer (p = 0.073, q = 0.11) and Autoformer (p = 0.29, "
+        "q = 0.29) at FDR 0.05, despite using "
         "two orders of magnitude fewer parameters and running on CPU. On the "
         "real NAB industrial-motor series, however, all three Transformers "
         "beat AURAv2-fixed by roughly 4x (d > 2.68, p < 1e-4). We view the "
@@ -2578,9 +2582,10 @@ def make_report(doc_path, data):
 
     _add_para(doc, "6.3 Limites statistiques.", bold=True)
     _add_para(doc,
-        "  - **n = 3 pour Transformers** (Phase 19). Phase 19bis en "
-        "cours etend a n = 10 sur regime_switch_3 pour renforcer la "
-        "comparaison.")
+        "  - **n = 3 pour Transformers sur nab_machine_temp** (Phase 19). "
+        "Phase 19bis a etendu a n = 10 sur regime_switch_3 (Welch n = 10 "
+        "AURA vs Informer : q = 0.11 ; vs Autoformer : q = 0.29 ; vs "
+        "PatchTST : q < 1e-3).")
     _add_para(doc,
         "  - **BH correction (Phase 16).** Apres correction BH sur les "
         "4 taches, aucune ne passe FDR 0.05 individuellement. "
@@ -2619,8 +2624,11 @@ def make_report(doc_path, data):
         "  2. **Multi-dimensionnel.** ECG arythmies, dynamiques "
         "neuronales. Changement de nature de la non-stationnarite.")
     _add_para(doc,
-        "  3. **Phase 19bis n = 10 Transformers** (en cours) : "
-        "renforcer la comparaison statistique.")
+        "  3. **Phase 19bis n = 10 Transformers** (termine 2026-12-21) : "
+        "sur regime_switch_3, AURAv2-entropy reste statistiquement "
+        "indistinguable d'Informer (q = 0.11) et d'Autoformer (q = 0.29) "
+        "apres correction BH ; seule la domination sur PatchTST survit "
+        "au FDR 0.05.")
     _add_para(doc,
         "  4. **Edge-of-chaos adaptatif.** La vraie question "
         "scientifique souleve par les resultats : existe-t-il un "

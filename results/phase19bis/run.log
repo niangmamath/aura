@@ -71,3 +71,142 @@ TPU available: False, using: 0 TPU cores
 Seed set to 1
 GPU available: False, used: False
 TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 1 | h100=1.330 | 424.1s
+Seed set to 2
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 2 | h100=1.249 | 406.3s
+Seed set to 3
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 3 | h100=1.218 | 402.4s
+Seed set to 4
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 4 | h100=1.367 | 413.9s
+Seed set to 5
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 5 | h100=1.639 | 440.5s
+Seed set to 6
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 6 | h100=1.517 | 433.4s
+Seed set to 7
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 7 | h100=1.197 | 424.5s
+Seed set to 8
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 8 | h100=1.361 | 450.5s
+Seed set to 9
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s 9 | h100=1.291 | 469.2s
+Seed set to 10
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     Informer s10 | h100=1.236 | 553.3s
+Seed set to 1
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 1 | h100=1.186 | 863.1s
+Seed set to 2
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 2 | h100=1.198 | 875.4s
+Seed set to 3
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 3 | h100=1.210 | 780.6s
+Seed set to 4
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 4 | h100=1.178 | 659.2s
+Seed set to 5
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 5 | h100=1.177 | 697.3s
+Seed set to 6
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 6 | h100=1.181 | 769.3s
+Seed set to 7
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 7 | h100=1.201 | 720.4s
+Seed set to 8
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 8 | h100=1.162 | 696.6s
+Seed set to 9
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s 9 | h100=1.178 | 1030.0s
+Seed set to 10
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+   Autoformer s10 | h100=1.201 | 820.4s
+
+TOTAL : 12955s
