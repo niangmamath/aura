@@ -164,7 +164,7 @@ def make_article(doc_path, data):
         "gain motion does not improve over fixed (p = 0.11) and is dominated by "
         "entropy with d = 1.05 (p < 0.001). The benefit generalizes in direction "
         "to four forms of synthetic non-stationarity (discrete, continuous and "
-        "chaotic-drifting regimes), reaching significance on two. A scope-isolation "
+        "chaotic-drifting regimes), with medium-to-large effect sizes (d = 0.57 to 0.76) but no individual task surviving a Benjamini-Hochberg-corrected FDR 0.05 on this 4-task family at n = 10. A scope-isolation "
         "experiment shows that non-stationarity in the training distribution is a "
         "necessary condition: with stationary training, the controller is "
         "significantly worse than fixed (d = -0.85 to -1.00). On four quasi-"
@@ -233,8 +233,12 @@ def make_article(doc_path, data):
         "  - A comparison against three modern Transformer forecasters "
         "(PatchTST, Informer, Autoformer) on both synthetic and real "
         "non-stationary data, and a protocol-matched direct-horizon AURAv2 "
-        "control confirming that the observed differences are architectural, "
-        "not artifacts of the auto-regressive vs direct-horizon protocol.")
+        "control showing that the Transformer dominance on real industrial-"
+        "sensor data persists under matched protocol, while the auto-regressive "
+        "protocol is in fact an architectural advantage for AURAv2 itself on "
+        "the synthetic regime-switching task (the gain controller operates "
+        "step by step on the model's own volatility, a signal that only "
+        "exists when predictions are emitted one at a time).")
     _add_para(doc,
         "  - An explicit, honest scope statement: on four quasi-periodic real "
         "benchmarks (ETTh1/h2, ETTm1, sunspots), AURAv2 is outperformed by vanilla "
@@ -579,8 +583,9 @@ def make_article(doc_path, data):
                    rows, widths=[1.5, 1.1, 1.3, 0.7, 0.7, 0.7, 0.7])
         _add_para(doc,
             "Entropy outperforms fixed in direction on all four tasks "
-            "(positive Delta). On raw p-values, two reach alpha = 0.05 "
-            "(lorenz_drift p = 0.032; regime_switch_3 p = 0.059 marginal). "
+            "(positive Delta). On raw p-values, one reaches alpha = 0.05 "
+            "(lorenz_drift p = 0.032) and a second is marginal "
+            "(regime_switch_3 p = 0.059). "
             "However, after Benjamini-Hochberg correction for the 4-task "
             "family, no individual task survives FDR 0.05 (all q ~ 0.11). "
             "The direction-only signal remains informative: four of four "
@@ -846,9 +851,9 @@ def make_article(doc_path, data):
         [
             ["regime_switch_3",
              "1.731 +/- 0.130 (fixed) / 1.795 +/- 0.071 (ent.)",
-             "2.119 (d=-2.93, p=0.023)",
-             "1.266 (d=+3.88, p<1e-4)",
-             "1.198 (d=+4.54, p<1e-6)"],
+             "2.076 +/- 0.094 (d=-3.04, p<1e-5)",
+             "1.340 +/- 0.141 (d=+2.88, p<1e-5)",
+             "1.187 +/- 0.015 (d=+5.89, p<1e-6)"],
             ["nab_machine_temp",
              "1.552 +/- 0.146 (fixed) / 1.508 +/- 0.197 (ent.)",
              "0.427 (d=+8.54, p<1e-8)",
@@ -2332,7 +2337,10 @@ def make_report(doc_path, data):
         "Objectif : positionner AURAv2 face aux architectures Transformer "
         "recentes (PatchTST, Informer, Autoformer) sur deux taches "
         "representatives. Setup : neuralforecast (Nixtla), input_size=64, "
-        "h=100, 3 seeds par cellule = 18 runs, 5369s CPU total.")
+        "h=100. Phase 19 : 3 seeds par cellule = 18 runs, 5369s CPU. "
+        "Phase 19bis (extension) : n=10 Transformers sur regime_switch_3 = "
+        "30 runs supplementaires, 12955s CPU, pour renforcer la comparaison "
+        "statistique Welch+BH.")
     _add_para(doc,
         "Caveat methodologique CRUCIAL : les Transformers predisent "
         "l'horizon en une seule passe supervisee (direct multi-step), "
@@ -2346,10 +2354,10 @@ def make_report(doc_path, data):
     _add_table(doc,
         ["Tache", "AURAv2 best", "PatchTST", "Informer", "Autoformer"],
         [
-            ["regime_switch_3", "1.103 (entropy)",
-             "2.119 (d=-2.42, p<.001)",
-             "1.266 (d=-0.39, p=0.30)",
-             "1.198 (d=-0.23, p=0.53)"],
+            ["regime_switch_3", "1.103 (entropy, n=10)",
+             "2.076 (n=10, d=-2.94, q<1e-3)",
+             "1.340 (n=10, d=-0.70, q=0.11)",
+             "1.187 (n=10, d=-0.26, q=0.29)"],
             ["nab_machine_temp", "1.754 (fixed)",
              "0.427 (d=+2.81, p<1e-4)",
              "0.467 (d=+2.73, p<1e-4)",
@@ -2358,8 +2366,10 @@ def make_report(doc_path, data):
         widths=[1.4, 1.4, 1.4, 1.2, 1.2])
     _add_para(doc, "Interpretation :", bold=True)
     _add_para(doc,
-        "  - regime_switch_3 (synthetique) : AURAv2-entropy ecrase PatchTST "
-        "(d=-2.42) et egale Informer/Autoformer (p>0.3). AURAv2 tient donc "
+        "  - regime_switch_3 (synthetique, n=10 Transformers / Phase 19bis) : "
+        "AURAv2-entropy ecrase PatchTST (d=-2.94, q<1e-3 BH) et reste "
+        "statistiquement indistinguable d'Informer (q=0.11) et d'Autoformer "
+        "(q=0.29) a FDR 0.05. AURAv2 tient donc "
         "la route sur la non-stat structuree, avec 2 ordres de grandeur de "
         "parametres en moins et CPU-only.")
     _add_para(doc,
@@ -2397,9 +2407,9 @@ def make_report(doc_path, data):
          "PatchTST", "Informer", "Autoformer"],
         [
             ["regime_switch_3", "1.731+-0.130", "1.795+-0.071",
-             "2.119 (d=-2.93, p=0.023)",
-             "1.266 (d=+3.88, p<1e-4)",
-             "1.198 (d=+4.54, p<1e-6)"],
+             "2.076 (n=10, d=-3.04, p<1e-5)",
+             "1.340 (n=10, d=+2.88, p<1e-5)",
+             "1.187 (n=10, d=+5.89, p<1e-6)"],
             ["nab_machine_temp", "1.552+-0.146", "1.508+-0.197",
              "0.427 (d=+8.54, p<1e-8)",
              "0.467 (d=+8.24, p<1e-8)",
