@@ -116,9 +116,55 @@ def _add_heading(doc, text, level=1):
     return h
 
 
+import re as _re
+
+_WORD_SUBS = [
+    (r"\blambda_max\b", "λ_max"), (r"\blambda\b", "λ"),
+    (r"\brho_init\b", "ρ_init"), (r"\brho_final\b", "ρ_final"),
+    (r"\brho_bar\b", "ρ̄"), (r"\brho\b", "ρ"),
+    (r"\balpha\b", "α"), (r"\bbeta\b", "β"), (r"\bgamma\b", "γ"),
+    (r"\bdelta\b", "δ"), (r"\bepsilon\b", "ε"),
+    (r"\beta_ctrl\b", "η_ctrl"), (r"\beta_t\b", "η_t"), (r"\beta\b", "η"),
+    (r"\bphi\b", "φ"), (r"\bsigma\b", "σ"), (r"\bpi_g\b", "π_g"),
+    (r"\bpi_x\b", "π_x"), (r"\bpi\b", "π"),
+    (r"\bmu_eta\b", "μ_η"), (r"\bmu\b", "μ"),
+    (r"\bnu\b", "ν"), (r"\btau\b", "τ"),
+    (r"\binfinity\b", "∞"), (r"\binfty\b", "∞"),
+    (r"\bg_bar\b", "ḡ"), (r"\bPi_\[", "Π_["),
+    (r"\|y_", "|y_"),  # leave abs bars
+]
+_SIMPLE_SUBS = [
+    (" * ", " · "),
+    ("H x H", "H × H"), ("2H x 2H", "2H × 2H"),
+    (" <= ", " ≤ "), ("<=", "≤"),
+    (" >= ", " ≥ "), (">=", "≥"),
+    (" != ", " ≠ "),
+    (" ~= ", " ≈ "), ("~=", "≈"),
+    (" -> ", " → "), ("->", "→"),
+    (" in ", " ∈ "), (" subset ", " ⊆ "),
+    ("sqrt(", "√("), ("+/-", "±"),
+    ("tanh^2", "tanh²"), ("^2", "²"), ("^3", "³"), ("^T", "ᵀ"),
+    ("||", "‖"), ("...", "…"),
+    ("_infty", "_∞"), ("in [0, 1]", "∈ [0, 1]"),
+]
+
+
+def _prettify(text: str) -> str:
+    """Replace ASCII math tokens with Unicode for prose paragraphs."""
+    if not text:
+        return text
+    # First: simple operator substitutions
+    for a, b in _SIMPLE_SUBS:
+        text = text.replace(a, b)
+    # Then: word-boundary Greek letters so 'beta' matches but 'beta_' etc. also safe
+    for pat, rep in _WORD_SUBS:
+        text = _re.sub(pat, rep, text)
+    return text
+
+
 def _add_para(doc, text, bold=False, italic=False, size=11):
     p = doc.add_paragraph()
-    r = p.add_run(text)
+    r = p.add_run(_prettify(text))
     r.font.name = "Calibri"
     r.font.size = Pt(size)
     r.bold = bold
