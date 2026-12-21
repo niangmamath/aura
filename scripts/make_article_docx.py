@@ -19,6 +19,60 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
+try:
+    from lxml import etree as _ET
+    import latex2mathml.converter as _l2m
+    _MML2OMML_CANDIDATES = [
+        r"C:/Program Files (x86)/Microsoft Office/root/Office16/MML2OMML.XSL",
+        r"C:/Program Files/Microsoft Office/root/Office16/MML2OMML.XSL",
+    ]
+    _MML2OMML_XSL = None
+    for _p in _MML2OMML_CANDIDATES:
+        if pathlib.Path(_p).exists():
+            _MML2OMML_XSL = _ET.XSLT(_ET.parse(_p))
+            break
+except Exception:
+    _MML2OMML_XSL = None
+
+
+def _tex_to_omml(tex: str):
+    """LaTeX -> MathML -> OMML element (lxml). Returns None if unavailable."""
+    if _MML2OMML_XSL is None:
+        return None
+    try:
+        mathml = _l2m.convert(tex)
+        return _MML2OMML_XSL(_ET.fromstring(mathml)).getroot()
+    except Exception:
+        return None
+
+
+def _add_math(doc, tex: str, center: bool = True):
+    """Add a display equation. Falls back to monospace ASCII if OMML unavailable."""
+    omml = _tex_to_omml(tex)
+    p = doc.add_paragraph()
+    if center:
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if omml is None:
+        r = p.add_run(tex)
+        r.font.name = "Cambria Math"
+        r.font.size = Pt(12)
+        return p
+    omath_para = OxmlElement("m:oMathPara")
+    omath_para.append(omml)
+    p._p.append(omath_para)
+    return p
+
+
+def _inline_math(paragraph, tex: str):
+    """Append an inline equation to an existing paragraph."""
+    omml = _tex_to_omml(tex)
+    if omml is None:
+        r = paragraph.add_run(tex)
+        r.font.name = "Cambria Math"
+        return
+    paragraph._p.append(omml)
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "docs" / "figures"
@@ -270,14 +324,10 @@ def make_article(doc_path, data):
     _add_para(doc,
         "AURAv2 is a single-layer recurrent network with hidden size H = 64. Let x_t "
         "denote the input at step t and h_t the hidden state. The recurrence is:")
-    _add_para(doc,
-        "    pre_t = g_t * (W h_{t-1}) + U x_t + V m_{t-1}", italic=True)
-    _add_para(doc,
-        "    h_t = tanh(pre_t)", italic=True)
-    _add_para(doc,
-        "    m_t = (1 - beta) m_{t-1} + beta h_t", italic=True)
-    _add_para(doc,
-        "    y_t = Readout([h_t, m_t])", italic=True)
+    _add_math(doc, r"\mathrm{pre}_t = g_t \cdot (W h_{t-1}) + U x_t + V m_{t-1}")
+    _add_math(doc, r"h_t = \tanh(\mathrm{pre}_t)")
+    _add_math(doc, r"m_t = (1 - \beta)\, m_{t-1} + \beta\, h_t")
+    _add_math(doc, r"y_t = \mathrm{Readout}([h_t, m_t])")
     _add_para(doc,
         "Here g_t is a scalar gain, updated outside the autograd graph. The "
         "recurrent weight W is initialized orthogonal and rescaled to a target "
@@ -308,8 +358,9 @@ def make_article(doc_path, data):
     _add_para(doc,
         "  random      : signal_t = eta_t where eta_t ~ N(0, sigma^2) (used as a "
         "causal ablation in Section 4.4).")
+    _add_para(doc, "The gain update is")
+    _add_math(doc, r"g_t = \mathrm{clip}\bigl(g_{t-1} + \eta \cdot \mathrm{signal}_t,\ [g_{\min}, g_{\max}]\bigr),")
     _add_para(doc,
-        "The gain update is g_t = clip(g_{t-1} + eta * signal_t, [g_min, g_max]), "
         "with all terms detached. The crucial property is that BPTT cannot "
         "compensate for or absorb the controller's action.")
 
@@ -341,16 +392,19 @@ def make_article(doc_path, data):
               bold=True)
     _add_para(doc,
         "Submultiplicativity of the operator norm yields the exact upper "
-        "bound lambda_max <= log rho(W) + E[log g_t] + E[log ||D_t||_op]. "
+        "bound")
+    _add_math(doc, r"\lambda_{\max} \leq \log \rho(W) + \mathbb{E}[\log g_t] + \mathbb{E}[\log \|D_t\|_{\mathrm{op}}].")
+    _add_para(doc,
         "Under the additional mean-field assumption that the top Lyapunov "
         "direction aligns on average with the top singular directions of W "
         "and is weakly correlated with the fluctuations of D_t and g_t, the "
-        "bound becomes approximately tight: lambda_max ~= log rho(W) + "
-        "E[log g_t] + E[log ||D_t||_op]. We measure the gap between the "
-        "two-trajectory Benettin estimator and the mean-field formula "
-        "empirically (typically under 0.05 nats per step, Appendix A.3, "
-        "Remark). The controller shifts the right-hand side through the "
-        "second and third terms.")
+        "bound becomes approximately tight:")
+    _add_math(doc, r"\lambda_{\max} \approx \log \rho(W) + \mathbb{E}[\log g_t] + \mathbb{E}[\log \|D_t\|_{\mathrm{op}}].")
+    _add_para(doc,
+        "We measure the gap between the two-trajectory Benettin estimator "
+        "and the mean-field formula empirically (typically under 0.05 nats "
+        "per step, Appendix A.3, Remark). The controller shifts the right-"
+        "hand side through the second and third terms.")
 
     # 4. Experiments
     _add_heading(doc, "4. Experiments", level=2)
@@ -1101,8 +1155,7 @@ def make_article(doc_path, data):
         "The recurrence h_t = tanh(g_t (W h_{t-1}) + U x_t + V m_{t-1}) is "
         "differentiable in h_{t-1}. Let pre_t denote the pre-activation. By the "
         "chain rule, the one-step Jacobian is")
-    _add_para(doc,
-        "    J_t := dh_t / dh_{t-1} = diag(tanh'(pre_t)) * (g_t W) = D_t * g_t * W,")
+    _add_math(doc, r"J_t := \frac{\partial h_t}{\partial h_{t-1}} = \mathrm{diag}(\tanh'(\mathrm{pre}_t)) \cdot (g_t W) = D_t \cdot g_t \cdot W,")
     _add_para(doc,
         "where D_t := diag(1 - tanh^2(pre_t)) in R^{H x H} is the diagonal "
         "matrix of pointwise tanh derivatives, and g_t is a positive scalar. The "
@@ -1113,8 +1166,7 @@ def make_article(doc_path, data):
         "spectral (l2 -> l2) operator norm, submultiplicativity gives "
         "||A B||_op <= ||A||_op ||B||_op, and scalars factor out: "
         "||c M||_op = |c| ||M||_op. Applied to J_t = D_t * (g_t W):")
-    _add_para(doc,
-        "    ||J_t||_op <= ||D_t||_op * g_t * ||W||_op.")
+    _add_math(doc, r"\|J_t\|_{\mathrm{op}} \leq \|D_t\|_{\mathrm{op}} \cdot g_t \cdot \|W\|_{\mathrm{op}}.")
     _add_para(doc,
         "Since D_t is diagonal with non-negative entries, "
         "||D_t||_op = max_i |D_t|_{ii} = max_i (1 - tanh^2(pre_t,i)) in [0, 1]. "
@@ -1136,26 +1188,19 @@ def make_article(doc_path, data):
         "analysis of Proposition 3 extends without correction.")
     _add_para(doc,
         "Writing z_t := (h_t; m_t) in R^{2H}, the augmented recurrence is")
-    _add_para(doc,
-        "    h_t = tanh( g_t W h_{t-1} + U x_t + V m_{t-1} )")
-    _add_para(doc,
-        "    m_t = (1 - beta) m_{t-1} + beta h_t.")
+    _add_math(doc, r"h_t = \tanh(g_t W h_{t-1} + U x_t + V m_{t-1})")
+    _add_math(doc, r"m_t = (1 - \beta) m_{t-1} + \beta h_t.")
     _add_para(doc,
         "With g_t held fixed (as it is for a single BPTT window, since the "
         "controller is detached), the chain rule gives")
-    _add_para(doc,
-        "    J_t^full = [ D_t g_t W ,                      D_t V              ]")
-    _add_para(doc,
-        "               [ beta D_t g_t W ,  (1 - beta) I + beta D_t V         ].")
+    _add_math(doc, r"J_t^{\mathrm{full}} = \begin{pmatrix} D_t g_t W & D_t V \\ \beta D_t g_t W & (1 - \beta) I + \beta D_t V \end{pmatrix}.")
     _add_para(doc,
         "Block-matrix operator-norm bound. Using "
         "||[A, B; C, D]||_op <= sqrt( ||A||_op^2 + ||B||_op^2 + "
         "||C||_op^2 + ||D||_op^2 ) and the sub-bounds "
         "||D_t||_op <= 1, ||D_t g_t W||_op <= g_t ||W||_op, "
         "||D_t V||_op <= ||V||_op:")
-    _add_para(doc,
-        "    ||J_t^full||_op <= sqrt( (1 + beta^2) g_t^2 ||W||_op^2 + "
-        "||V||_op^2 + ( (1 - beta) + beta ||V||_op )^2 ).")
+    _add_math(doc, r"\|J_t^{\mathrm{full}}\|_{\mathrm{op}} \leq \sqrt{(1 + \beta^2) g_t^2 \|W\|_{\mathrm{op}}^2 + \|V\|_{\mathrm{op}}^2 + ((1 - \beta) + \beta \|V\|_{\mathrm{op}})^2}.")
     _add_para(doc,
         "For beta = 0.04 (the value used throughout the experiments), "
         "the off-diagonal m -> h block D_t V contributes ||V||_op "
@@ -1163,9 +1208,7 @@ def make_article(doc_path, data):
         "O(beta) small; and the m -> m block is (1 - beta) I + O(beta), "
         "i.e. a contraction of modulus near 1. Expanding to first order "
         "in beta:")
-    _add_para(doc,
-        "    ||J_t^full||_op = max( g_t ||W||_op, 1 - beta ) + "
-        "O( ||V||_op, beta ).")
+    _add_math(doc, r"\|J_t^{\mathrm{full}}\|_{\mathrm{op}} = \max(g_t \|W\|_{\mathrm{op}},\ 1 - \beta) + O(\|V\|_{\mathrm{op}},\ \beta).")
     _add_para(doc,
         "Two regimes. (i) If g_t ||W||_op > 1 (the regime of interest, "
         "where edge-of-chaos dynamics live), the h-block dominates and "
@@ -1202,8 +1245,7 @@ def make_article(doc_path, data):
         "We analyse the closed-loop dynamics of the pair (g_t, s_t), where "
         "s_t := ||y_{t-1} - y_{t-2}|| is the controller input (output volatility), "
         "under the entropy rule")
-    _add_para(doc,
-        "    g_t = clip(g_{t-1} + eta * (s_t - ref), [g_min, g_max]).")
+    _add_math(doc, r"g_t = \mathrm{clip}(g_{t-1} + \eta (s_t - \mathrm{ref}),\ [g_{\min}, g_{\max}]).")
     _add_para(doc,
         "Assumption 1 (bounded activations). Since h_t = tanh(.) in [-1, 1]^H "
         "and the readout is Lipschitz, there exists C_y < infinity with "
@@ -1246,13 +1288,11 @@ def make_article(doc_path, data):
         "Deterministic averaging. Replacing s_t by its conditional mean phi(g_t) "
         "and ignoring clipping (locally in the interior of [g_min, g_max]), the "
         "deterministic averaged recursion is")
-    _add_para(doc,
-        "    g_{t+1} = g_t + eta * (phi(g_t) - ref).")
+    _add_math(doc, r"g_{t+1} = g_t + \eta (\phi(g_t) - \mathrm{ref}).")
     _add_para(doc,
         "At the saturated fixed point phi(g*) = ref, linearising with "
         "delta_t := g_t - g* gives")
-    _add_para(doc,
-        "    delta_{t+1} = (1 + eta * phi'(g*)) * delta_t + O(delta_t^2).")
+    _add_math(doc, r"\delta_{t+1} = (1 + \eta\, \phi'(g^*))\, \delta_t + O(\delta_t^2).")
     _add_para(doc,
         "Since phi'(g*) < 0 by Assumption 3, the linear factor has modulus "
         "|1 + eta * phi'(g*)| < 1 for any step size 0 < eta < 2/|phi'(g*)| "
@@ -1283,8 +1323,7 @@ def make_article(doc_path, data):
     _add_para(doc,
         "The maximum Lyapunov exponent of the recurrence h_t = f(h_{t-1}, x_t) "
         "is defined as")
-    _add_para(doc,
-        "    lambda_max = lim_{T -> inf} (1/T) * log ||J_T * J_{T-1} * ... * J_1||_op,")
+    _add_math(doc, r"\lambda_{\max} = \lim_{T \to \infty} \frac{1}{T} \log \|J_T\, J_{T-1} \cdots J_1\|_{\mathrm{op}},")
     _add_para(doc,
         "whenever this limit exists. Under the ergodicity and integrability "
         "conditions of the Furstenberg-Kesten theorem (Furstenberg and Kesten "
@@ -1293,9 +1332,7 @@ def make_article(doc_path, data):
     _add_para(doc,
         "For AURAv2, J_t = D_t * g_t * W. We analyse the log of the operator "
         "norm of the product. Submultiplicativity gives an upper bound:")
-    _add_para(doc,
-        "    log ||prod_{t=1}^T J_t||_op <= sum_{t=1}^T log ||D_t||_op + "
-        "sum_{t=1}^T log g_t + log ||W^T||_op.")
+    _add_math(doc, r"\log \Bigl\| \prod_{t=1}^{T} J_t \Bigr\|_{\mathrm{op}} \leq \sum_{t=1}^{T} \log \|D_t\|_{\mathrm{op}} + \sum_{t=1}^{T} \log g_t + \log \|W^T\|_{\mathrm{op}}.")
     _add_para(doc,
         "Dividing by T and taking T -> infinity, under ergodicity, the first "
         "two time-averages converge to E[log ||D_t||_op] and E[log g_t] "
@@ -1342,8 +1379,7 @@ def make_article(doc_path, data):
     _add_para(doc,
         "Let Z_t := (h_t, x_t, m_t) denote the joint fast state and input at "
         "step t. The gain follows the projected recursion")
-    _add_para(doc,
-        "    g_{t+1} = Pi_[g_min, g_max] ( g_t + eta * ( H(g_t, Z_{t+1}) - ref ) ),")
+    _add_math(doc, r"g_{t+1} = \Pi_{[g_{\min}, g_{\max}]}\bigl(g_t + \eta\, (H(g_t, Z_{t+1}) - \mathrm{ref})\bigr),")
     _add_para(doc,
         "where H(g, Z) := |y_{t-1}(g, Z) - y_{t-2}(g, Z)| is the controller "
         "input (output volatility, pathwise computable from Z and g), eta > 0 "
@@ -1363,9 +1399,7 @@ def make_article(doc_path, data):
         "invariant distribution pi_g, and there exist constants K < infinity "
         "and rho_bar in (0, 1), independent of g, such that for every bounded "
         "measurable f and every z,")
-    _add_para(doc,
-        "    | E[ f(Z_t) | Z_0 = z, g frozen ] - int f d pi_g | "
-        "<= K ||f||_infty rho_bar^t.")
+    _add_math(doc, r"\bigl|\, \mathbb{E}[f(Z_t) \mid Z_0 = z,\ g\ \text{frozen}] - \int f\, d\pi_g \,\bigr| \leq K\, \|f\|_\infty\, \bar{\rho}^{\,t}.")
     _add_para(doc,
         "(H3) Lipschitz dependence of the invariant measure. The map "
         "g -> pi_g is Lipschitz in the Wasserstein-1 distance. Equivalently, "
@@ -1403,8 +1437,7 @@ def make_article(doc_path, data):
     _add_para(doc, "B.4 Proof.", bold=True)
     _add_para(doc,
         "Part (a). Rewrite the update as")
-    _add_para(doc,
-        "    g_{t+1} - g_t = eta ( phi(g_t) - ref ) + eta M_{t+1} + eta r_{t+1},")
+    _add_math(doc, r"g_{t+1} - g_t = \eta\, (\phi(g_t) - \mathrm{ref}) + \eta\, M_{t+1} + \eta\, r_{t+1},")
     _add_para(doc,
         "where M_{t+1} := H(g_t, Z_{t+1}) - E[ H(g_t, Z_{t+1}) | F_t ] is a "
         "martingale increment adapted to F_t := sigma(Z_s, s <= t), and "
@@ -1459,8 +1492,7 @@ def make_article(doc_path, data):
         "If, in addition to (H1)-(H5), the mean-field decomposition of "
         "Proposition 3 is tight (i.e. the independence assumption of its "
         "derivation holds), then at the stable equilibrium g*,")
-    _add_para(doc,
-        "    lambda_max(g*) ~= log rho(W) + log g* + E_{Z ~ pi_{g*}}[ log ||D(Z)||_op ].")
+    _add_math(doc, r"\lambda_{\max}(g^*) \approx \log \rho(W) + \log g^* + \mathbb{E}_{Z \sim \pi_{g^*}}[\log \|D(Z)\|_{\mathrm{op}}].")
     _add_para(doc,
         "Since the controller selects g* such that phi(g*) = ref, and since "
         "ref is a hyperparameter of the design, the resulting lambda_max is "
@@ -1641,18 +1673,13 @@ def make_report(doc_path, data):
         "Soient x_t in R^{d_x} l'entree, h_t in R^H l'etat cache rapide, "
         "m_t in R^H la trace memoire lente, y_t in R^{d_y} la prediction. "
         "Pour chaque pas t = 1, ..., T :")
-    _add_para(doc,
-        "    pre_t = g_t * (W h_{t-1}) + U x_t + V m_{t-1}", italic=True)
-    _add_para(doc,
-        "    h_t   = tanh(pre_t)         (alpha = 1, pas de mix convexe)", italic=True)
-    _add_para(doc,
-        "    m_t   = (1 - beta) m_{t-1} + beta h_t   (lissage exponentiel)", italic=True)
-    _add_para(doc,
-        "    y_t   = W_out2 tanh(W_out1 [h_t; m_t] + b_out1) + b_out2", italic=True)
+    _add_math(doc, r"\mathrm{pre}_t = g_t \cdot (W h_{t-1}) + U x_t + V m_{t-1}")
+    _add_math(doc, r"h_t = \tanh(\mathrm{pre}_t)")
+    _add_math(doc, r"m_t = (1 - \beta)\, m_{t-1} + \beta\, h_t")
+    _add_math(doc, r"y_t = W_{\mathrm{out}2} \tanh(W_{\mathrm{out}1} [h_t; m_t] + b_{\mathrm{out}1}) + b_{\mathrm{out}2}")
     _add_para(doc,
         "Le gain g_t suit la recursion de controleur (details en 2.3) :")
-    _add_para(doc,
-        "    g_t = clip( g_{t-1} + eta_ctrl * (s_t - ref), [g_min, g_max] )", italic=True)
+    _add_math(doc, r"g_t = \mathrm{clip}\bigl(g_{t-1} + \eta_{\mathrm{ctrl}} \cdot (s_t - \mathrm{ref}),\ [g_{\min}, g_{\max}]\bigr)")
     _add_para(doc,
         "ou s_t est le signal du controleur (volatilite de sortie, nouveaute "
         "d'entree, erreur online, ratio volatilites, etc.), ref est un "
@@ -1871,15 +1898,12 @@ def make_report(doc_path, data):
         "d'etats precedents ou du controleur detache). Par la regle de "
         "la chaine applique a la composition f = tanh o L ou L est "
         "l'application lineaire L(h) = g_t W h + U x_t + V m_{t-1} :")
-    _add_para(doc,
-        "    J_t = dh_t / dh_{t-1} = diag(tanh'(pre_t)) * dL/dh_{t-1} "
-        "= diag(1 - tanh^2(pre_t)) * (g_t W) = D_t * g_t * W.")
+    _add_math(doc, r"J_t = \frac{\partial h_t}{\partial h_{t-1}} = \mathrm{diag}(\tanh'(\mathrm{pre}_t)) \cdot \frac{\partial L}{\partial h_{t-1}} = \mathrm{diag}(1 - \tanh^2(\mathrm{pre}_t)) \cdot (g_t W) = D_t \cdot g_t \cdot W.")
     _add_para(doc,
         "La factorisation utilise la commutativite scalaire-matrice. "
         "D_t est diagonale a entrees dans [0, 1] donc ||D_t||_op "
         "= max_i D_t,ii <= 1. Par sous-multiplicativite :")
-    _add_para(doc,
-        "    ||J_t||_op <= ||D_t||_op * g_t * ||W||_op <= g_t ||W||_op.")
+    _add_math(doc, r"\|J_t\|_{\mathrm{op}} \leq \|D_t\|_{\mathrm{op}} \cdot g_t \cdot \|W\|_{\mathrm{op}} \leq g_t\, \|W\|_{\mathrm{op}}.")
     _add_para(doc,
         "Condition suffisante de contraction a un pas : "
         "g_t ||W||_op <= 1. Reciproque : g_t ||W||_op > 1 necessaire "
@@ -1894,15 +1918,10 @@ def make_report(doc_path, data):
         "propre dominante au premier ordre.")
     _add_para(doc,
         "Avec g_t fige, par la regle de la chaine :")
-    _add_para(doc,
-        "    J_t^full = [ D_t g_t W ,           D_t V            ]")
-    _add_para(doc,
-        "               [ beta D_t g_t W ,  (1-beta) I + beta D_t V ].")
+    _add_math(doc, r"J_t^{\mathrm{full}} = \begin{pmatrix} D_t g_t W & D_t V \\ \beta D_t g_t W & (1-\beta) I + \beta D_t V \end{pmatrix}.")
     _add_para(doc,
         "Borne operatrice par Frobenius-majoration :")
-    _add_para(doc,
-        "    ||J_t^full||_op <= sqrt((1+beta^2) g_t^2 ||W||_op^2 + "
-        "||V||_op^2 + ((1-beta) + beta ||V||_op)^2 ).")
+    _add_math(doc, r"\|J_t^{\mathrm{full}}\|_{\mathrm{op}} \leq \sqrt{(1+\beta^2) g_t^2 \|W\|_{\mathrm{op}}^2 + \|V\|_{\mathrm{op}}^2 + ((1-\beta) + \beta \|V\|_{\mathrm{op}})^2}.")
     _add_para(doc,
         "Deux regimes : (i) edge-of-chaos g_t ||W||_op > 1 : bloc h-h "
         "domine, ||J_t^full||_op ~= g_t ||D_t||_op ||W||_op + "
@@ -1955,8 +1974,7 @@ def make_report(doc_path, data):
         "Kesten / Oseledets garantissent existence p.s. sous "
         "ergodicite. Sous-multiplicativite + Birkhoff + Gelfand "
         "(1/T log ||W^T|| -> log rho(W)) donnent la **borne** :")
-    _add_para(doc,
-        "    lambda_max <= log rho(W) + E[log g_t] + E[log ||D_t||_op].")
+    _add_math(doc, r"\lambda_{\max} \leq \log \rho(W) + \mathbb{E}[\log g_t] + \mathbb{E}[\log \|D_t\|_{\mathrm{op}}].")
     _add_para(doc,
         "Pour que l'inegalite devienne ~=, il faut l'alignement des "
         "directions dominantes avec celles de W et faible correlation "
@@ -2017,9 +2035,7 @@ def make_report(doc_path, data):
               bold=True)
     _add_para(doc,
         "Si (H1)-(H5) + (H2') + mean-field Prop 3 serree, alors a g* :")
-    _add_para(doc,
-        "    lambda_max(g*) ~= log rho(W) + log g* + E_{pi_{g*}}"
-        "[log ||D||_op].")
+    _add_math(doc, r"\lambda_{\max}(g^*) \approx \log \rho(W) + \log g^* + \mathbb{E}_{\pi_{g^*}}[\log \|D\|_{\mathrm{op}}].")
     _add_para(doc,
         "Important : le theoreme fixe lambda_max au CHOIX de ref par "
         "l'utilisateur via la geometrie de saturation ; il ne force "
