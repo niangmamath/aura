@@ -118,20 +118,20 @@ def _add_heading(doc, text, level=1):
 
 import re as _re
 
+_NR = r"(?![a-zA-Z])"  # right boundary: not followed by another letter (but underscore OK)
 _WORD_SUBS = [
-    (r"\blambda_max\b", "λ_max"), (r"\blambda\b", "λ"),
-    (r"\brho_init\b", "ρ_init"), (r"\brho_final\b", "ρ_final"),
-    (r"\brho_bar\b", "ρ̄"), (r"\brho\b", "ρ"),
-    (r"\balpha\b", "α"), (r"\bbeta\b", "β"), (r"\bgamma\b", "γ"),
-    (r"\bdelta\b", "δ"), (r"\bepsilon\b", "ε"),
-    (r"\beta_ctrl\b", "η_ctrl"), (r"\beta_t\b", "η_t"), (r"\beta\b", "η"),
-    (r"\bphi\b", "φ"), (r"\bsigma\b", "σ"), (r"\bpi_g\b", "π_g"),
-    (r"\bpi_x\b", "π_x"), (r"\bpi\b", "π"),
-    (r"\bmu_eta\b", "μ_η"), (r"\bmu\b", "μ"),
-    (r"\bnu\b", "ν"), (r"\btau\b", "τ"),
+    (r"\blambda_max" + _NR, "λ_max"), (r"\blambda" + _NR, "λ"),
+    (r"\brho_init" + _NR, "ρ_init"), (r"\brho_final" + _NR, "ρ_final"),
+    (r"\brho_bar" + _NR, "ρ̄"), (r"\brho" + _NR, "ρ"),
+    (r"\balpha" + _NR, "α"), (r"\bbeta" + _NR, "β"), (r"\bgamma" + _NR, "γ"),
+    (r"\bdelta" + _NR, "δ"), (r"\bepsilon" + _NR, "ε"),
+    (r"\beta_ctrl" + _NR, "η_ctrl"), (r"\beta_t" + _NR, "η_t"), (r"\beta" + _NR, "η"),
+    (r"\bphi" + _NR, "φ"), (r"\bsigma" + _NR, "σ"), (r"\bpi_g" + _NR, "π_g"),
+    (r"\bpi_x" + _NR, "π_x"), (r"\bpi" + _NR, "π"),
+    (r"\bmu_eta" + _NR, "μ_η"), (r"\bmu" + _NR, "μ"),
+    (r"\bnu" + _NR, "ν"), (r"\btau" + _NR, "τ"),
     (r"\binfinity\b", "∞"), (r"\binfty\b", "∞"),
     (r"\bg_bar\b", "ḡ"), (r"\bPi_\[", "Π_["),
-    (r"\|y_", "|y_"),  # leave abs bars
 ]
 _SIMPLE_SUBS = [
     (" * ", " · "),
@@ -207,6 +207,9 @@ def _prettify(text: str) -> str:
     text = _re.sub(r"_(max|min|op|out|init|final|ii|bar|peak|t|i|j|k|n|y|x|s|r|u|v|l|m|h|a|e|o|p|g|1|2|3|4|5|6|7|8|9|0)\b", _sub_token, text)
     # Fix comma-separated coord subscripts following an already-converted subscript letter
     text = text.replace("ₜ,ii", "ₜ,ᵢᵢ").replace("ₜ,i", "ₜ,ᵢ")
+    # Superscripts in braces: R^{H × H} -> ℝ^(H×H), R^{2H} -> ℝ^(2H)
+    text = _re.sub(r"\bR\^\{([^}]+)\}", lambda m: "ℝ^(" + m.group(1).replace(" ", "") + ")", text)
+    text = text.replace("R^H", "ℝ^H").replace("R^{H}", "ℝ^H")
     # Contextual 'in' -> '∈' only in math contexts
     text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
     # Minus sign: a space/bracket-minus-digit pattern often means a signed number
