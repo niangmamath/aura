@@ -313,7 +313,31 @@ def get_series(cfg: Config) -> np.ndarray:
         return load_nab_ambient_temp(cfg)
     if cfg.task == "nab_machine_temp":
         return load_nab_machine_temp(cfg)
+    if cfg.task == "ecg_afib":
+        return load_ecg_afib(cfg)
     raise ValueError(f"tâche inconnue : {cfg.task}")
+
+
+def load_ecg_afib(cfg: Config) -> np.ndarray:
+    """MIT-BIH afdb record 04015 (first 10 min @ 100 Hz = 60000 pts).
+
+    Natural N (normal sinus) <-> AFib regime transitions, 6 switches in 10 min.
+    Structured, recurrent non-stationarity: exactly what AURA's scope statement
+    (§4.6) requires. Phase 20."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "data" / "ecg_afib_04015.csv"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Run: python scripts/download_physionet_afib.py (missing {path})")
+    vals = []
+    with path.open() as f:
+        next(f)
+        for line in f:
+            parts = line.strip().split(",")
+            if len(parts) == 2:
+                vals.append(float(parts[1]))
+    arr = np.array(vals, dtype=np.float64)
+    return (arr - arr.mean()) / (arr.std() + 1e-8)
 
 
 # ----------------------------------------------------------------------
