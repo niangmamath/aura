@@ -179,7 +179,7 @@ def _add_table(doc, headers, rows, widths=None):
     for i, h in enumerate(headers):
         hdr[i].text = ""
         p = hdr[i].paragraphs[0]
-        r = p.add_run(h)
+        r = p.add_run(_prettify(h))
         r.bold = True; r.font.size = Pt(10); r.font.name = "Calibri"
         _set_cell_bg(hdr[i], "D9E2F3")
     for i, row in enumerate(rows):
@@ -187,7 +187,7 @@ def _add_table(doc, headers, rows, widths=None):
         for j, v in enumerate(row):
             cells[j].text = ""
             p = cells[j].paragraphs[0]
-            r = p.add_run(str(v))
+            r = p.add_run(_prettify(str(v)))
             r.font.size = Pt(10); r.font.name = "Calibri"
     if widths:
         for row in tbl.rows:
@@ -200,7 +200,7 @@ def _add_figure(doc, img_path, caption, width_in=6.2):
     doc.add_picture(str(img_path), width=Inches(width_in))
     cap = doc.add_paragraph()
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = cap.add_run(caption)
+    r = cap.add_run(_prettify(caption))
     r.italic = True; r.font.size = Pt(9); r.font.name = "Calibri"
 
 
