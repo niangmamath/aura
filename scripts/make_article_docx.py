@@ -255,7 +255,7 @@ def _prettify(text: str) -> str:
     # Numeric ranges "0 - 70" -> "0–70"
     text = _re.sub(r"(\d)\s*-\s*(\d)", r"\1–\2", text)
     # Math subtraction: X - Y between math-looking tokens -> X − Y
-    _MATH_CH = r"[\w\)\]⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻαβγδεηθλμνπρστφχψω∞ℝℕℤℚ]"
+    _MATH_CH = r"[\w\)\]⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻαβγδεηθλμνπρστφχψω∞ℝℕℤℚ≤≥<>=≈∈]"
     text = _re.sub(rf"(?<={_MATH_CH})\s-\s(?={_MATH_CH}|\()", " − ", text)
     # tanh(.) -> tanh(·)
     text = text.replace("tanh(.)", "tanh(·)")
