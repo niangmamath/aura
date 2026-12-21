@@ -247,11 +247,20 @@ def _prettify(text: str) -> str:
     text = _re.sub(r"\bR([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᴬ-ᵂᵀᴴᴵ-ᴾᴼᴿᵁⱽᵂᵃ-ᶻ]+)", r"ℝ\1", text)
     text = text.replace("R^H", "ℝᴴ").replace("ℝ^H", "ℝᴴ")
     # Contextual 'in' -> '∈' only in math contexts
-    text = _re.sub(r"(?<=[\w\)\]])\s+in\s+(?=\[|R\^|ℝ|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
+    text = _re.sub(r"(?<=\S)\s+in\s+(?=\[|R\^|ℝ|\{|\(0,|E_stable\b|E\b|I\s)", " ∈ ", text)
+    # Bare superscript letters/digits following R: R^dₓ -> ℝᵈˣ (one letter)
+    text = _re.sub(r"\bR\^([A-Za-z])", lambda m: "ℝ" + (_SUP_LETTER.get(m.group(1), m.group(0))), text)
     # Minus sign: a space/bracket-minus-digit pattern often means a signed number
     text = _re.sub(r"(?<=[\s\(=\[])-(?=\d)", "−", text)
     # Numeric ranges "0 - 70" -> "0–70"
     text = _re.sub(r"(\d)\s*-\s*(\d)", r"\1–\2", text)
+    # Math subtraction: X - Y between math-looking tokens -> X − Y
+    _MATH_CH = r"[\w\)\]⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻαβγδεηθλμνπρστφχψω∞ℝℕℤℚ]"
+    text = _re.sub(rf"(?<={_MATH_CH})\s-\s(?={_MATH_CH}|\()", " − ", text)
+    # tanh(.) -> tanh(·)
+    text = text.replace("tanh(.)", "tanh(·)")
+    # em-dash in title line
+    text = text.replace("2026 - Preprint", "2026 — Preprint")
     return text
 
 
@@ -338,7 +347,7 @@ def make_article(doc_path, data):
 
     aut = doc.add_paragraph()
     aut.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = aut.add_run("Mamath Yacine NIANG\nDecember 2026 - Preprint")
+    r = aut.add_run("Mamath Yacine NIANG\nDecember 2026 — Preprint")
     r.italic = True; r.font.size = Pt(10); r.font.name = "Calibri"
 
     # Abstract
@@ -1280,7 +1289,7 @@ def make_article(doc_path, data):
     _add_heading(doc, "Appendix A. Formal derivations", level=2)
     _add_para(doc,
         "This appendix provides the derivations sketched in Section 3. "
-        "Throughout, h_t in R^H denotes the hidden state, x_t in R^d_x the "
+        "Throughout, h_t in R^H denotes the hidden state, x_t in R^{d_x} the "
         "input, and m_t in R^H the slow memory trace. Proposition 1 "
         "analyses the h-only Jacobian, which is sufficient for the "
         "edge-of-chaos regime of interest; Appendix A.1bis then derives "
