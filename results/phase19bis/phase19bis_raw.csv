@@ -1,0 +1,11 @@
+task,model,seed,auto_rmse_h100,wall_s,error
+regime_switch_3,PatchTST,1,2.147923693060875,87.9,
+regime_switch_3,PatchTST,2,2.2453265711665154,88.4,
+regime_switch_3,PatchTST,3,1.9633686728775501,57.5,
+regime_switch_3,PatchTST,4,2.137933675199747,50.4,
+regime_switch_3,PatchTST,5,2.1247788071632385,51.2,
+regime_switch_3,PatchTST,6,2.0691915452480316,55.5,
+regime_switch_3,PatchTST,7,2.066216018050909,55.6,
+regime_switch_3,PatchTST,8,1.9770114943385124,54.0,
+regime_switch_3,PatchTST,9,2.082112792879343,64.1,
+regime_switch_3,PatchTST,10,1.9450302757322788,59.9,

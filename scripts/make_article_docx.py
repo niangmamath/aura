@@ -1595,16 +1595,173 @@ def make_report(doc_path, data):
                widths=[1.4, 1.8, 3.5])
 
     # 2. Architecture
-    _add_heading(doc, "2. Architecture AURAv2", level=1)
+    _add_heading(doc, "2. Architecture AURAv2 (complete)", level=1)
     _add_para(doc,
-        "Hidden size H = 64. Equations identiques a l'article (section 2). "
-        "Differences vs AURA v0.1 : alpha = 1 (pas de mix convexe), g_max = 4 "
-        "(vs 2.5), rho init = 1.1 (vs 0.95), ajout de deux controleurs (entropy, "
-        "uncertainty).")
+        "AURAv2 est un reseau recurrent a un seul layer de taille cachee "
+        "H = 64, augmente d'une trace memoire lente m_t et d'un controleur "
+        "de gain scalaire g_t detache du graphe autograd. Cette section "
+        "detaille toutes les equations, l'initialisation, l'ensemble des "
+        "hyperparametres, et la justification des choix par rapport a "
+        "AURA v0.1.")
+
+    _add_para(doc, "2.1 Equations completes.", bold=True)
     _add_para(doc,
-        "Fichiers cles : src/models.py (classes AURA, AURAv2, build_model), "
-        "src/config.py (dataclass Config), src/training.py (boucle, flossing, "
-        "NLL gaussienne), src/dynamics.py (lyapunov_v2 Benettin two-trajectory).")
+        "Soient x_t in R^{d_x} l'entree, h_t in R^H l'etat cache rapide, "
+        "m_t in R^H la trace memoire lente, y_t in R^{d_y} la prediction. "
+        "Pour chaque pas t = 1, ..., T :")
+    _add_para(doc,
+        "    pre_t = g_t * (W h_{t-1}) + U x_t + V m_{t-1}", italic=True)
+    _add_para(doc,
+        "    h_t   = tanh(pre_t)         (alpha = 1, pas de mix convexe)", italic=True)
+    _add_para(doc,
+        "    m_t   = (1 - beta) m_{t-1} + beta h_t   (lissage exponentiel)", italic=True)
+    _add_para(doc,
+        "    y_t   = W_out2 tanh(W_out1 [h_t; m_t] + b_out1) + b_out2", italic=True)
+    _add_para(doc,
+        "Le gain g_t suit la recursion de controleur (details en 2.3) :")
+    _add_para(doc,
+        "    g_t = clip( g_{t-1} + eta_ctrl * (s_t - ref), [g_min, g_max] )", italic=True)
+    _add_para(doc,
+        "ou s_t est le signal du controleur (volatilite de sortie, nouveaute "
+        "d'entree, erreur online, ratio volatilites, etc.), ref est un "
+        "scalaire de reference, eta_ctrl un pas d'adaptation. Toutes les "
+        "quantites intervenant dans la mise a jour de g_t passent par un "
+        ".detach() : la gradient de la loss ne peut pas remonter via g_t.")
+
+    _add_para(doc, "2.2 Parametres et dimensions.", bold=True)
+    _add_para(doc,
+        "Compte des parametres entrainables (H = 64, d_x = d_y = 1) :")
+    _add_table(doc,
+        ["Parametre", "Shape", "Nombre", "Note"],
+        [["W (recurrent)", "(H, H)", "4 096",
+          "Orthogonal init, rescale par rho init (Prop 1)"],
+         ["U (input)", "(H, d_x)", "64", "Xavier init"],
+         ["V (memory -> pre)", "(H, H)", "4 096", "Xavier init"],
+         ["W_out1", "(H, 2H)", "8 192", "Xavier init, tete de lecture"],
+         ["b_out1", "(H,)", "64", ""],
+         ["W_out2", "(d_y, H)", "64", ""],
+         ["b_out2", "(d_y,)", "1", ""],
+         ["TOTAL", "-", "16 577", "comparable a GRU H=80 (17 760)"]],
+        widths=[1.5, 1.0, 1.0, 2.5])
+    _add_para(doc,
+        "Parametre NON-entrainable : g_0 = 1.2 (gain initial), g_t suit la "
+        "regle du controleur. Le vecteur g_t est un scalaire par batch "
+        "(partage sur toute la dimension cachee).")
+
+    _add_para(doc, "2.3 Les 8 controleurs pluggables.", bold=True)
+    _add_para(doc,
+        "Le signal s_t pilote la mise a jour du gain. Les 8 variantes "
+        "utilisees dans l'etude :")
+    _add_table(doc,
+        ["Controleur", "Signal s_t", "Reference", "Utilisation"],
+        [["fixed", "s_t = ref (immobile)", "n/a", "baseline (Phases 10a, 11, 12, 15bis)"],
+         ["novelty", "|x_t - x_{t-1}|", "0.15", "controleur original AURA v0.1"],
+         ["error", "|y_{t-1} - x_t|", "0.05", "erreur online (phase prelim)"],
+         ["hybrid", "0.5 novelty + 0.5 error", "mixed", "intermediaire (Phase 10a)"],
+         ["entropy", "|y_{t-1} - y_{t-2}|", "0.05",
+          "volatilite de sortie - **controleur principal**"],
+         ["uncertainty", "log sigma_{t-1}", "0.1",
+          "tete probabiliste (Phase 5)"],
+         ["ratio", "ref - out_vol/(in_vol + eps)", "1.0",
+          "autoregulation (Phase 14, 15)"],
+         ["random", "eta_r ~ N(0, 0.05^2)", "0",
+          "**ablation causale Phase 15bis**"]],
+        widths=[1.1, 2.0, 0.9, 2.0])
+    _add_para(doc,
+        "Note terminologique importante : le controleur 'entropy' ne lit PAS "
+        "une entropie au sens de Shannon. Il lit la volatilite L1 des sorties "
+        "|y_{t-1} - y_{t-2}|. Le nom 'entropy' est conserve pour continuite "
+        "avec le code et les drafts anterieurs ; un lecteur strict peut "
+        "substituer 'output-volatility controller' partout. Le mecanisme "
+        "etudie ne depend pas de la nomenclature.", italic=True)
+
+    _add_para(doc, "2.4 Initialisation.", bold=True)
+    _add_para(doc,
+        "1. W recurrent : init orthogonal (nn.init.orthogonal_) de norme "
+        "spectrale 1, puis rescale pour cibler rho(W) = rho_init. La norme "
+        "spectrale est estimee par iteration de puissance (100 iterations) "
+        "et W est multiplie par rho_init / rho_mesure.")
+    _add_para(doc,
+        "2. U, V, W_out1, W_out2 : Xavier uniform.")
+    _add_para(doc,
+        "3. Biais : zeros.")
+    _add_para(doc,
+        "4. Etats initiaux : h_0 = 0, m_0 = 0, g_0 = 1.2.")
+
+    _add_para(doc, "2.5 Hyperparametres de reference.", bold=True)
+    _add_table(doc,
+        ["Hyperparam", "Valeur", "Role"],
+        [["H (hidden size)", "64", "Capacite de representation"],
+         ["alpha", "1.0", "Pas de mix convexe (vs v0.1 : alpha = 0.35)"],
+         ["beta (memoire)", "0.04", "Taux de lissage de la trace lente"],
+         ["g_0 (gain init)", "1.2", ""],
+         ["g_min, g_max", "0.5, 4.0", "Bornes de clipping du gain"],
+         ["eta_ctrl", "0.02", "Pas d'adaptation du controleur"],
+         ["rho_init", "1.3 (Phases 11-19ter) / 0.9 (Phase 10a frozen W)",
+          "Rayon spectral cible pour init W"],
+         ["entropy_reference", "0.05",
+          "Ref pour controleur 'entropy'"],
+         ["window", "64", "Longueur de fenetre d'entrainement"],
+         ["horizon", "100", "Horizon auto-regressif d'evaluation"],
+         ["batch_size", "64", ""],
+         ["epochs", "20", "Entrainement"],
+         ["patience", "5", "Early stopping"],
+         ["optimizer", "Adam(lr=1e-3)", ""],
+         ["grad_clip", "1.0", ""]],
+        widths=[1.8, 1.8, 3.0])
+
+    _add_para(doc, "2.6 Differences vs AURA v0.1 (reference/).", bold=True)
+    _add_para(doc,
+        "AURAv2 est un rebuild complet. Changements majeurs :")
+    _add_para(doc,
+        "  - **alpha = 1** (vs v0.1 : alpha = 0.35) : plus de mix convexe "
+        "qui amortissait la dynamique. h_t = tanh(pre_t) direct.")
+    _add_para(doc,
+        "  - **g_max = 4** (vs 2.5) : permet au gain de pousser lambda > 0.")
+    _add_para(doc,
+        "  - **rho_init = 1.1 par defaut** (vs 0.95) : W initialise au-dessus "
+        "de la stabilite, pour autoriser lambda_max > 0.")
+    _add_para(doc,
+        "  - **2 nouveaux controleurs** : entropy (volatilite sortie) et "
+        "uncertainty (log-sigma apprise).")
+    _add_para(doc,
+        "  - **Controleur detache rigoureusement** (bug B2 corrige) : "
+        ".detach() + torch.no_grad() sur toutes les variables du controleur. "
+        "AURA v0.1 avait un double chemin de gradient implicite.")
+    _add_para(doc,
+        "  - **Evaluation separee** one-step MSE vs auto-regressive RMSE "
+        "a horizon 10, 50, 100 (bug B4 corrige). La metrique principale "
+        "des phases 10+ est auto_rmse_h100.")
+
+    _add_para(doc, "2.7 Implementation (src/).", bold=True)
+    _add_para(doc,
+        "  - src/models.py : classes AURA, AURAv2, VanillaRNN, GRUBaseline, "
+        "ESN, MLPWindow, Persistence. Fabrique build_model(name, cfg). "
+        "591 lignes.")
+    _add_para(doc,
+        "  - src/config.py : dataclass Config avec toutes les cles "
+        "d'hyperparametres. Immutable (frozen=False, mais convention).")
+    _add_para(doc,
+        "  - src/training.py : boucle train_model(), early stopping, "
+        "grad clip, flossing optionnel (Phase 6), NLL gaussienne pour "
+        "controleur uncertainty.")
+    _add_para(doc,
+        "  - src/data.py : get_series(cfg), chronological_split 70/15/15, "
+        "make_loaders, SHA256 check pour datasets reels.")
+    _add_para(doc,
+        "  - src/dynamics.py : lyapunov_v2() estimateur Benettin a deux "
+        "trajectoires (perturbation epsilon = 1e-6, renormalisation "
+        "chaque pas, moyenne sur 500 pas).")
+    _add_para(doc,
+        "  - src/evaluation.py : one_step_metrics, "
+        "multi_horizon_curve(n_starts=32), auto_rmse_h{10,50,100}.")
+    _add_para(doc,
+        "  - src/seeding.py : set_seed() sur Python random, NumPy, Torch "
+        "CPU+CUDA. Deterministe.")
+    _add_para(doc,
+        "  - aura/ : package pip-installable (aura-rnn v0.1.0). "
+        "AURAv2Forecaster (sklearn-like), AURAv2 (nn.Module), "
+        "aura.controllers.* (standalones).")
 
     # 2bis. Fondements mathematiques
     _add_heading(doc, "2bis. Fondements mathematiques", level=1)
@@ -1666,6 +1823,191 @@ def make_report(doc_path, data):
         "serree ; sans cette hypothese, le theoreme garantit la "
         "concentration de g_t sur l'equilibre choisi par le reference, "
         "pas forcement lambda_max = 0.")
+
+    # 2ter - Demonstrations completes en francais
+    _add_heading(doc, "2ter. Demonstrations completes (francais)", level=1)
+    _add_para(doc,
+        "Cette section reproduit en francais les demonstrations detaillees "
+        "de l'Annexe A de l'article anglais, avec le Jacobien complet sur "
+        "etat augmente (correction majeure en reponse au reviewer "
+        "externe).")
+
+    _add_para(doc, "2ter.1 Demonstration de la Proposition 1.", bold=True)
+    _add_para(doc,
+        "Soit la recurrence h_t = tanh(g_t W h_{t-1} + U x_t + V m_{t-1}). "
+        "On fixe m_{t-1} et g_t (ces quantites sont des fonctions "
+        "d'etats precedents ou du controleur detache). Par la regle de "
+        "la chaine applique a la composition f = tanh o L ou L est "
+        "l'application lineaire L(h) = g_t W h + U x_t + V m_{t-1} :")
+    _add_para(doc,
+        "    J_t = dh_t / dh_{t-1} = diag(tanh'(pre_t)) * dL/dh_{t-1} "
+        "= diag(1 - tanh^2(pre_t)) * (g_t W) = D_t * g_t * W.")
+    _add_para(doc,
+        "La factorisation utilise la commutativite scalaire-matrice. "
+        "D_t est diagonale a entrees dans [0, 1] donc ||D_t||_op "
+        "= max_i D_t,ii <= 1. Par sous-multiplicativite :")
+    _add_para(doc,
+        "    ||J_t||_op <= ||D_t||_op * g_t * ||W||_op <= g_t ||W||_op.")
+    _add_para(doc,
+        "Condition suffisante de contraction a un pas : "
+        "g_t ||W||_op <= 1. Reciproque : g_t ||W||_op > 1 necessaire "
+        "mais non suffisant pour divergence, D_t peut saturer. CQFD.")
+
+    _add_para(doc, "2ter.1bis Jacobien complet sur etat augmente (h, m).",
+              bold=True)
+    _add_para(doc,
+        "Reponse au reviewer. On derive le Jacobien complet sur "
+        "z_t = (h_t; m_t) in R^{2H} et on montre que pour beta = 0.04 "
+        "(default experiences), l'analyse h-seule capture la valeur "
+        "propre dominante au premier ordre.")
+    _add_para(doc,
+        "Avec g_t fige, par la regle de la chaine :")
+    _add_para(doc,
+        "    J_t^full = [ D_t g_t W ,           D_t V            ]")
+    _add_para(doc,
+        "               [ beta D_t g_t W ,  (1-beta) I + beta D_t V ].")
+    _add_para(doc,
+        "Borne operatrice par Frobenius-majoration :")
+    _add_para(doc,
+        "    ||J_t^full||_op <= sqrt((1+beta^2) g_t^2 ||W||_op^2 + "
+        "||V||_op^2 + ((1-beta) + beta ||V||_op)^2 ).")
+    _add_para(doc,
+        "Deux regimes : (i) edge-of-chaos g_t ||W||_op > 1 : bloc h-h "
+        "domine, ||J_t^full||_op ~= g_t ||D_t||_op ||W||_op + "
+        "O(||V||_op, beta) ; (ii) contractif g_t ||W||_op < 1-beta : "
+        "bloc m-m domine, systeme deja contractif.")
+    _add_para(doc,
+        "Lyapunov : lambda_max^full <= max(lambda_max^h, log(1-beta)) "
+        "+ O(||V||_op). Pour beta = 0.04, log(1-beta) = -0.041, "
+        "strictement negatif : des que lambda_max^h >= 0 (regime "
+        "d'interet), les deux coincident au premier ordre. Verification "
+        "empirique : Benettin perturbe (h, m), concordance mean-field "
+        "h-seule a moins de 0.05 nat/pas.")
+
+    _add_para(doc, "2ter.2 Demonstration de la Proposition 2.", bold=True)
+    _add_para(doc,
+        "Boucle fermee (g_t, s_t) sous g_t = clip(g_{t-1} + eta (s_t - ref)).")
+    _add_para(doc,
+        "**H1 (bornitude).** ||y_t|| <= C_y par tanh + readout Lipschitz. "
+        "s_t <= 2 C_y.")
+    _add_para(doc,
+        "**H2 (reponse stationnaire).** Il existe phi : [g_min, g_max] "
+        "-> [0, 2 C_y] continue bornee telle que E[s_t | g] = phi(g). "
+        "Aucune monotonicite requise.")
+    _add_para(doc,
+        "**H3 (geometrie saturation).** phi est C^1 non-monotone : "
+        "phi' > 0 pour g petit (branche non-saturee), phi' < 0 pour g "
+        "grand (saturation tanh). Pic en g_peak. On suppose ref < "
+        "phi(g_peak) : phi(g) = ref admet g* > g_peak sur branche "
+        "saturee, phi'(g*) < 0, |phi'(g*)| <= L.")
+    _add_para(doc,
+        "Note : H2/H3 ne sont plus contradictoires (correction reviewer). "
+        "Avant : H2 'non-decroissante', H3 'branche decroissante' -> "
+        "incoherent. Maintenant H2 ne contraint plus la monotonicite.",
+        italic=True)
+    _add_para(doc,
+        "**Linearisation averaged.** delta_t := g_t - g*, "
+        "g_{t+1} = g_t + eta (phi(g_t) - ref) donne "
+        "delta_{t+1} = (1 + eta phi'(g*)) delta_t + O(delta_t^2). "
+        "phi'(g*) < 0 => |1 + eta phi'(g*)| < 1 pour "
+        "0 < eta < 2/L : g* localement asymptotiquement stable.")
+    _add_para(doc,
+        "**Mecanisme.** Augmenter g_t -> saturation tanh -> D_t,ii -> 0 "
+        "-> s_t decroit -> g_t redescend. Feedback negatif auto-"
+        "stabilisant. Edge-of-chaos : au point fixe "
+        "E[||D_t||_op] g* ||W||_op ~ 1 => lambda_max ~ 0. CQFD.")
+
+    _add_para(doc, "2ter.3 Demonstration de la Proposition 3.", bold=True)
+    _add_para(doc,
+        "lambda_max = lim_T (1/T) log ||prod J_t||_op, Furstenberg-"
+        "Kesten / Oseledets garantissent existence p.s. sous "
+        "ergodicite. Sous-multiplicativite + Birkhoff + Gelfand "
+        "(1/T log ||W^T|| -> log rho(W)) donnent la **borne** :")
+    _add_para(doc,
+        "    lambda_max <= log rho(W) + E[log g_t] + E[log ||D_t||_op].")
+    _add_para(doc,
+        "Pour que l'inegalite devienne ~=, il faut l'alignement des "
+        "directions dominantes avec celles de W et faible correlation "
+        "entre fluctuations de log ||D_t|| / log g_t et ces "
+        "directions : hypothese mean-field standard (Schoenholz 2017, "
+        "Chen 2018). Controleur agit sur E[log g_t] et E[log ||D_t||] "
+        "uniquement, pas sur W. Ecart empirique Benettin vs mean-field "
+        "< 0.05 nat/pas.")
+
+    # 2quater - Convergence stochastique complete
+    _add_heading(doc,
+        "2quater. Convergence stochastique du controleur",
+        level=1)
+    _add_para(doc,
+        "Version francaise de l'Annexe B de l'article, avec "
+        "corrections reviewer (ajout H2' minorisation, 4 gaps "
+        "honnetes).")
+
+    _add_para(doc, "2quater.1 Hypotheses.", bold=True)
+    _add_para(doc,
+        "(H1) entree phi-melangeante sur compact. (H2) ergodicite "
+        "geometrique uniforme de la chaine Z gelee en g. "
+        "(H3) g -> pi_g Lipschitz Wasserstein-1. "
+        "(H4) EDO moyennee a attracteurs reguliers (phi'(g*) < 0 aux "
+        "equilibres stables). "
+        "(H5) 0 < eta < 2/L_phi. "
+        "(H2') **AJOUTEE** : minorisation small-set, "
+        "P((g,z), .) >= epsilon nu(.) sur I x A. Non implique par "
+        "(H2) seul. Verifiable synthetique, empirique pour reel.")
+
+    _add_para(doc, "2quater.2 Theoreme.", bold=True)
+    _add_para(doc,
+        "Sous (H1)-(H5) pour (a), + (H2') pour (b)-(c) : "
+        "(a) **tracking a.s.** de l'EDO moyennee. "
+        "(b) **mesure invariante** mu_eta unique sur [g_min, g_max] x "
+        "Etat, chaine positivement Harris recurrente. "
+        "(c) **concentration** quand eta -> 0 de la marginale g sur "
+        "E_stable.")
+
+    _add_para(doc, "2quater.3 Esquisse de preuves.", bold=True)
+    _add_para(doc,
+        "(a) Decomposition martingale + ergodique : "
+        "g_{t+1} - g_t = eta (phi(g_t) - ref) + eta M_{t+1} + "
+        "eta r_{t+1}. M martingale bornee par 2 C_y, r sommable p.s. "
+        "par equation de Poisson sur (H2). Methode ODE : "
+        "Benveniste-Metivier-Priouret 1990 II.2, Kushner-Yin 2003 "
+        "Th. 5.3.1, Borkar 2008 Th. 2.1.")
+    _add_para(doc,
+        "(b) (H2') donne small-set, puis Meyn-Tweedie 2009 Th. 15.0.1 "
+        "=> Harris recurrence positive => mu_eta unique.")
+    _add_para(doc,
+        "(c) V(g) := (g - g*)^2 est Lyapunov stricte sur U_* par (H4). "
+        "Argument de derive + concentration Freidlin-Wentzell "
+        "(Borkar 2008 chap. 10) : mu_eta(U_*^c) <= C exp(-c/eta). "
+        "CQFD.")
+
+    _add_para(doc, "2quater.4 Corollaire conditionnel edge-of-chaos.",
+              bold=True)
+    _add_para(doc,
+        "Si (H1)-(H5) + (H2') + mean-field Prop 3 serree, alors a g* :")
+    _add_para(doc,
+        "    lambda_max(g*) ~= log rho(W) + log g* + E_{pi_{g*}}"
+        "[log ||D||_op].")
+    _add_para(doc,
+        "Important : le theoreme fixe lambda_max au CHOIX de ref par "
+        "l'utilisateur via la geometrie de saturation ; il ne force "
+        "PAS lambda_max = 0. Observation empirique : 10/20 seeds "
+        "traversent 0 en Phase 10a (Fig. 1b).")
+
+    _add_para(doc, "2quater.5 Quatre gaps non prouves (honnete).", bold=True)
+    _add_para(doc,
+        "  1. **(H2') additionnelle** non impliquee par (H2).")
+    _add_para(doc,
+        "  2. **Constantes c, C non-explicites** en part (c).")
+    _add_para(doc,
+        "  3. **Pas de metastabilite fine** si [g_min, g_max] croise "
+        "plusieurs bassins.")
+    _add_para(doc,
+        "  4. **B.5 ne force PAS lambda = 0** : seulement "
+        "lambda = lambda(ref).")
+    _add_para(doc,
+        "Resultat conditionnel d'approximation stochastique, pas "
+        "preuve complete du controle edge-of-chaos.")
 
     # 3. Resultats Phase 10a
     _add_heading(doc, "3. Resultats Phase 10a (validation principale)", level=1)
@@ -2147,55 +2489,242 @@ def make_report(doc_path, data):
 
     # 6. Limites
     _add_heading(doc, "6. Limites et travaux futurs", level=1)
-    _add_para(doc, "Limites principales :", bold=True)
     _add_para(doc,
-        "  - Benchmark synthetique principal : regime_switch (3 fois valide : "
-        "Phases 10a, 12, 15bis). Phase 16 teste la generalisation a 3 autres "
-        "regimes non-stationnaires (regime_switch_3, chirp, lorenz_drift).")
-    _add_para(doc,
-        "  - Donnees reelles : 4 datasets testes (ETTh1, ETTh2, ETTm1, Sunspots), "
-        "aucun benefice detecte. Tuning ratio sur ETTm1 (Phase 15) n'ameliore "
-        "pas. Scope limit assume : controle adaptatif utile seulement en presence "
-        "de non-stationnarite exploitable.")
-    _add_para(doc, "  - Hidden size fixe a 64, pas de hyperparameter search per task.")
-    _add_para(doc, "  - CPU uniquement, pas d'etude de scaling.")
-    _add_para(doc, "  - Un seul horizon teste par dataset reel (96 pts). "
-                   "Benchmarks ETT standards couvrent 96/192/336/720.")
-    _add_para(doc, "Travaux futurs priorises :", bold=True)
-    _add_para(doc, "  - Attendre Phase 16 : si entropy gagne sur 2+/3 autres synthetiques, "
-                   "generalisation renforcee.")
-    _add_para(doc, "  - Datasets reels avec non-stationnarite verifiee (ECG arythmies, "
-                   "donnees meteo extremes, dynamiques neuronales).")
-    _add_para(doc, "  - Baseline moderne : PatchTST.")
-    _add_para(doc, "  - Instrumentation de l'entrainement : log des 3 termes de Prop 2.")
-    _add_para(doc, "  - Draft TMLR.")
+        "Cette section fait le bilan complet des limites connues apres "
+        "Phases 10a a 19ter, incluant les critiques methodologiques "
+        "recueillies via relecture externe.")
 
-    # 7. References scripts et donnees
-    _add_heading(doc, "7. Scripts et donnees produits", level=1)
-    _add_para(doc, "Scripts d'experimentation :")
-    _add_para(doc, "  scripts/phase10a_n20_sweetspot.py - Phase 10a (60 runs)")
-    _add_para(doc, "  scripts/phase10b_etth1.py - Phase 10b (15 runs)")
-    _add_para(doc, "  scripts/phase11_wtrain.py - Phase 11 (48 runs)")
-    _add_para(doc, "  scripts/phase12_wtrain_n20.py - Phase 12 (40 runs)")
-    _add_para(doc, "  scripts/phase13_datasets_sweep.py - Phase 13 (36 runs)")
-    _add_para(doc, "  scripts/phase14_ratio.py - Phase 14 (24 runs)")
-    _add_para(doc, "  scripts/phase15_ratio_tune.py - Phase 15 (24 runs)")
-    _add_para(doc, "  scripts/phase15bis_random_ablation.py - Phase 15bis (60 runs)")
-    _add_para(doc, "  scripts/phase16_generalization.py - Phase 16 (80 runs)")
-    _add_para(doc, "  scripts/phase17_online_drift.py - Phase 17 (40 runs)")
-    _add_para(doc, "  scripts/phase18_real_nonstat.py - Phase 18 (60 runs)")
-    _add_para(doc, "  scripts/phase19_modern_baselines.py - Phase 19 (18 runs)")
-    _add_para(doc, "  scripts/phase19ter_aura_direct_h100.py - Phase 19ter (40 runs)")
-    _add_para(doc, "  scripts/make_main_figure.py - Figure 1")
-    _add_para(doc, "  scripts/make_article_docx.py - ce document et l'article")
-    _add_para(doc, "Donnees :")
-    _add_para(doc, "  data/etth1.csv, etth2.csv, ettm1.csv - Zhou 2021")
-    _add_para(doc, "  data/sunspots.csv - SILSO monthly")
-    _add_para(doc, "  data/nyc_taxi.csv - Numenta NAB")
-    _add_para(doc, "Resultats :")
-    _add_para(doc, "  results/phase{10a,10b,11,12,13,14,15,15bis,16,17,18,19,19ter}/ - CSV + logs")
-    _add_para(doc, "Figures :")
-    _add_para(doc, "  docs/figures/main_result.{pdf,png}")
+    _add_para(doc, "6.1 Limites theoriques.", bold=True)
+    _add_para(doc,
+        "  - **Preuves conditionnelles.** L'Annexe B etablit un resultat "
+        "d'approximation stochastique sous (H1)-(H5)+(H2'), pas une "
+        "preuve directe du controle de lambda_max. Le corollaire B.5 "
+        "(edge-of-chaos) requiert en plus la tightness de la "
+        "decomposition mean-field de Prop 3.")
+    _add_para(doc,
+        "  - **(H2') ajoutee.** La propriete de minorisation small-set "
+        "n'est pas impliquee par le melange geometrique seul. Elle est "
+        "verifiable pour les entrees synthetiques Markoviennes "
+        "(phases 3-18) mais reste empirique pour ETT/NAB.")
+    _add_para(doc,
+        "  - **Prop 3 inegalite stricte.** La sous-multiplicativite "
+        "donne une borne superieure ; l'approximation ~= exige un "
+        "alignement des directions dominantes avec celles de W qu'on "
+        "ne prouve pas analytiquement. Ecart empirique Benettin vs "
+        "mean-field < 0.05 nat/pas.")
+    _add_para(doc,
+        "  - **Jacobien complet (correction majeure).** L'analyse de "
+        "Prop 1 sur h-seul est insuffisante en toute rigueur ; on "
+        "montre en 2ter.1bis que pour beta = 0.04 (default), les "
+        "exposants de Lyapunov h-seul et (h,m) coincident au premier "
+        "ordre. Hors de ce regime (beta grand), l'analyse "
+        "augmentee 2H x 2H est requise.")
+
+    _add_para(doc, "6.2 Limites experimentales.", bold=True)
+    _add_para(doc,
+        "  - **Benchmark principal mono-dimensionnel.** regime_switch, "
+        "chirp, Lorenz drift, NAB : tous univaries (d_x = d_y = 1). "
+        "Multi-dimensionnel (ECG arythmies, dynamiques neuronales, "
+        "meteo extreme) reste a tester.")
+    _add_para(doc,
+        "  - **Donnees reelles non-stat limite.** 3 series NAB testees "
+        "(Phase 18). nyc_taxi : nul. ambient_temp : trend "
+        "non-significatif. machine_temp : entropy significativement "
+        "PIRE (d=-0.81). Pas de victoire sur reel.")
+    _add_para(doc,
+        "  - **Quasi-periodique : perdant.** ETTh1/h2/m1, sunspots : "
+        "GRU/RNN battent AURAv2 (Phases 10b, 13). Honnete.")
+    _add_para(doc,
+        "  - **Transformers modernes dominent reel.** Phase 19/19ter : "
+        "PatchTST/Informer/Autoformer battent AURAv2 ~4x sur "
+        "nab_machine_temp, meme en protocole direct. Ecart "
+        "architectural.")
+    _add_para(doc,
+        "  - **Grille train x test incomplete.** Phase 17 teste 3/4 "
+        "cellules. Manque : train non-stat + test stat (non testee, "
+        "budget).")
+    _add_para(doc,
+        "  - **Hidden size fige H = 64.** Pas d'etude de scaling.")
+    _add_para(doc,
+        "  - **CPU uniquement.** Pas de GPU, budget total ~25 CPU-h.")
+    _add_para(doc,
+        "  - **Un horizon.** Window 96, evaluation h=100. ETT standards "
+        "couvrent 96/192/336/720.")
+    _add_para(doc,
+        "  - **4 hyperparametres entropy non-tunes par tache** "
+        "(eta_ctrl, g_min, g_max, ref). Sweep ratio sur ETTm1 "
+        "(Phase 15) suggere que per-task tuning pourrait changer "
+        "l'image.")
+
+    _add_para(doc, "6.3 Limites statistiques.", bold=True)
+    _add_para(doc,
+        "  - **n = 3 pour Transformers** (Phase 19). Phase 19bis en "
+        "cours etend a n = 10 sur regime_switch_3 pour renforcer la "
+        "comparaison.")
+    _add_para(doc,
+        "  - **BH correction (Phase 16).** Apres correction BH sur les "
+        "4 taches, aucune ne passe FDR 0.05 individuellement. "
+        "Direction 4/4 reste informative (prob 1/16 sous H0) mais "
+        "pas une significance stricte.")
+    _add_para(doc,
+        "  - **Phase 10a / 12 restent les tests confirmatoires** "
+        "pre-registres (n = 20, une comparaison principale par "
+        "phase). p = 0.003 (frozen W) et p = 0.024 (trainable W).")
+
+    _add_para(doc, "6.4 Limites de portee.", bold=True)
+    _add_para(doc,
+        "AURAv2 n'est PAS une architecture de prevision universelle. "
+        "C'est un mecanisme specialise dont l'interet se manifeste "
+        "**uniquement** quand la non-stationnarite d'entrainement est "
+        "**structuree et recurrente** (switch de regime, chirp, "
+        "Lorenz avec drift). Hors de ce regime :")
+    _add_para(doc,
+        "  - Series quasi-periodiques (ETT, sunspots) : AURAv2 bat "
+        "par GRU/RNN.")
+    _add_para(doc,
+        "  - Series reelles avec anomalies sparses (NAB) : AURAv2 "
+        "domine par Transformers.")
+    _add_para(doc,
+        "  - Entrainement stationnaire + test deployed sur regime "
+        "nouveau : AURAv2 significativement PIRE que fixed.")
+
+    _add_para(doc, "6.5 Travaux futurs priorises (apres relecture reviewer).",
+              bold=True)
+    _add_para(doc,
+        "  1. **Preuve reviewer-proof de la convergence stochastique** : "
+        "construction explicite de la minorisation (H2'), calcul des "
+        "constantes de concentration, analyse metastabilite "
+        "Freidlin-Wentzell.")
+    _add_para(doc,
+        "  2. **Multi-dimensionnel.** ECG arythmies, dynamiques "
+        "neuronales. Changement de nature de la non-stationnarite.")
+    _add_para(doc,
+        "  3. **Phase 19bis n = 10 Transformers** (en cours) : "
+        "renforcer la comparaison statistique.")
+    _add_para(doc,
+        "  4. **Edge-of-chaos adaptatif.** La vraie question "
+        "scientifique souleve par les resultats : existe-t-il un "
+        "lambda_max OPTIMAL par tache, different de zero ? AURAv2 "
+        "pourrait apprendre a cibler ce lambda via le choix de ref.")
+    _add_para(doc,
+        "  5. **Horizons longs.** Tester h = 192, 336, 720 (standards "
+        "ETT) sur regime_switch et NAB.")
+    _add_para(doc,
+        "  6. **Soumission TMLR / NeurIPS workshop.** Avec la "
+        "contribution formulee honnetement : 'AURAv2 introduces a "
+        "detached output-volatility-driven gain controller that "
+        "modifies recurrent dynamics and improves long-horizon "
+        "forecasting on selected structured synthetic non-stationary "
+        "regimes, with an empirically delimited domain of validity.'")
+
+    # 7. Scripts, donnees, reproductibilite
+    _add_heading(doc, "7. Scripts, donnees, reproductibilite", level=1)
+    _add_para(doc,
+        "Repo public : https://github.com/niangmamath/aura. Package pip : "
+        "aura-rnn v0.1.0 (MIT). Hardware : Intel x86-64, 32 GB RAM, "
+        "CPU only. Python 3.14, PyTorch >= 2.0. Total ~25 CPU-heures "
+        "pour reproduire l'ensemble.")
+
+    _add_para(doc, "7.1 Scripts d'experimentation et runs.", bold=True)
+    _add_table(doc,
+        ["Phase", "Script", "Runs", "Date"],
+        [["3", "src/experiments.py (baselines)", "variable", "2026-12-07"],
+         ["4", "refactoring src/models.py", "n/a", "2026-12-07"],
+         ["5", "AURAv2 rebuild", "n/a", "2026-12-07"],
+         ["6", "scripts/phase6_rulebreak.py", "4 x 3 seeds", "2026-12-08"],
+         ["7", "scripts/phase7_deepdive_r3.py", "48 (4x4x3)", "2026-12-08"],
+         ["8a", "scripts/phase8a_n10_sweetspot.py", "30 (3x10)", "2026-12-08"],
+         ["8b", "scripts/phase8b_mackeyglass.py", "variable", "2026-12-08"],
+         ["8c", "scripts/phase8c_params_equalized.py", "variable", "2026-12-08"],
+         ["9", "scripts/phase9_nyc_taxi.py", "variable", "2026-12-09"],
+         ["10a", "scripts/phase10a_n20_sweetspot.py", "60 (3x20)", "2026-12-09"],
+         ["10b", "scripts/phase10b_etth1.py", "15", "2026-12-09"],
+         ["11", "scripts/phase11_wtrain.py", "48 (4x4x3)", "2026-12-09"],
+         ["12", "scripts/phase12_wtrain_n20.py", "40 (2x20)", "2026-12-09"],
+         ["13", "scripts/phase13_datasets_sweep.py", "36 (3x4x3)", "2026-12-10"],
+         ["14", "scripts/phase14_ratio.py", "24 (4x2x3)", "2026-12-10"],
+         ["15", "scripts/phase15_ratio_tune.py", "24 (4x6)", "2026-12-10"],
+         ["15bis", "scripts/phase15bis_random_ablation.py", "60 (3x20)", "2026-12-11"],
+         ["16", "scripts/phase16_generalization.py", "80 (4x2x10)", "2026-12-11"],
+         ["17", "scripts/phase17_online_drift.py", "40 (2x2x10)", "2026-12-11"],
+         ["18", "scripts/phase18_real_nonstat.py", "60 (3x2x10)", "2026-12-12"],
+         ["19", "scripts/phase19_modern_baselines.py", "18 (2x3x3)", "2026-12-14"],
+         ["19ter", "scripts/phase19ter_aura_direct_h100.py", "40 (2x2x10)", "2026-12-14"],
+         ["19bis", "scripts/phase19bis_n10_regime_switch.py", "30 (3x10)", "2026-12-21"],
+         ["TOTAL", "~25 CPU heures", "~670", "2026-12-07 a 21"]],
+        widths=[0.7, 2.6, 1.3, 1.1])
+
+    _add_para(doc, "7.2 Donnees.", bold=True)
+    _add_para(doc,
+        "Synthetiques (reproductibles depuis un seed) : regime_switch, "
+        "regime_switch_3, regime_switch_late, chirp, sinusoids, "
+        "lorenz_drift, mackey_glass, etc. Generees par "
+        "src/data.py avec seed fige.")
+    _add_para(doc, "Reelles (public, checksums SHA256) :")
+    _add_table(doc,
+        ["Dataset", "Fichier", "Taille", "Source"],
+        [["ETTh1", "data/etth1.csv", "~1 MB", "Zhou 2021 (CC-BY)"],
+         ["ETTh2", "data/etth2.csv", "~1 MB", "Zhou 2021 (CC-BY)"],
+         ["ETTm1", "data/ettm1.csv", "~4 MB", "Zhou 2021 (CC-BY)"],
+         ["Sunspots", "data/sunspots.csv", "~100 KB", "SILSO monthly"],
+         ["NYC Taxi", "data/nyc_taxi.csv", "~400 KB", "Numenta NAB"],
+         ["NAB ambient temp", "data/nab_ambient_temp.csv", "265 KB", "Numenta NAB"],
+         ["NAB machine temp", "data/nab_machine_temp.csv", "1.1 MB", "Numenta NAB"]],
+        widths=[1.5, 2.0, 1.0, 2.0])
+    _add_para(doc,
+        "Script scripts/download_data.py contient les SHA256 attendus. "
+        "Chaque run verifie le checksum avant chargement (src/data.py).")
+
+    _add_para(doc, "7.3 Package pip-installable aura-rnn v0.1.0.", bold=True)
+    _add_para(doc,
+        "  - aura/__init__.py : exports (AURAv2Forecaster, AURAv2, "
+        "controllers)")
+    _add_para(doc,
+        "  - aura/models.py : re-export AURAv2 (nn.Module niveau B)")
+    _add_para(doc,
+        "  - aura/forecaster.py : AURAv2Forecaster sklearn-like "
+        "fit/predict (niveau A)")
+    _add_para(doc,
+        "  - aura/controllers.py : EntropyController, FixedController, "
+        "RandomController, RatioController (niveau C, standalones)")
+    _add_para(doc,
+        "  - pyproject.toml : metadonnees, dependances torch>=2.0,<3.0")
+    _add_para(doc,
+        "  - tests/test_api.py : 6 smoke tests")
+    _add_para(doc,
+        "  - examples/ : quickstart.py, custom_rnn.py, "
+        "controller_only.py")
+    _add_para(doc,
+        "Installation : git clone + pip install -e . Ou "
+        "(futur) : pip install aura-rnn.")
+
+    _add_para(doc, "7.4 Figures et visualisations.", bold=True)
+    _add_para(doc,
+        "  - docs/figures/main_result.{pdf,png} : Figure 1 article "
+        "(Phase 10a : boxplot RMSE_100 + lambda_max par controleur, "
+        "3 controleurs x 20 seeds)")
+    _add_para(doc,
+        "  - docs/figures/phase19_comparison.{pdf,png} : Figure 2 "
+        "article (AURAv2 AR/direct vs PatchTST/Informer/Autoformer, "
+        "deux taches)")
+    _add_para(doc,
+        "Scripts : scripts/make_main_figure.py et "
+        "scripts/make_phase19_figure.py.")
+
+    _add_para(doc, "7.5 Documents.", bold=True)
+    _add_para(doc,
+        "  - docs/AURA_article.docx : article court (publication "
+        "TMLR/workshop), ~15 pages, incluant Appendix A (Jacobien, "
+        "Prop 1-3, Jacobien augmente) et Appendix B (convergence "
+        "stochastique).")
+    _add_para(doc,
+        "  - docs/AURA_rapport.docx : ce rapport, francais, complet.")
+    _add_para(doc,
+        "  - CHANGELOG.md : journal detaille des phases 10 a 19ter.")
+    _add_para(doc,
+        "  - README.md : product-first, 3-level API quickstart.")
+    _add_para(doc,
+        "  - CITATION.cff : auteur Mamath Yacine Niang.")
 
     doc.save(doc_path)
     print(f"Written report  : {doc_path}")
