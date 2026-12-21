@@ -266,11 +266,19 @@ def _prettify(text: str) -> str:
 
 def _add_para(doc, text, bold=False, italic=False, size=11):
     p = doc.add_paragraph()
-    r = p.add_run(_prettify(text))
-    r.font.name = "Calibri"
-    r.font.size = Pt(size)
-    r.bold = bold
-    r.italic = italic
+    pretty = _prettify(text)
+    # Render **bold** inline markers as actual bold runs
+    parts = _re.split(r"(\*\*[^*]+\*\*)", pretty)
+    for part in parts:
+        if not part:
+            continue
+        is_bold_span = part.startswith("**") and part.endswith("**")
+        txt = part[2:-2] if is_bold_span else part
+        r = p.add_run(txt)
+        r.font.name = "Calibri"
+        r.font.size = Pt(size)
+        r.bold = bold or is_bold_span
+        r.italic = italic
     return p
 
 
