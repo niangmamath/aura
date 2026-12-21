@@ -1,0 +1,73 @@
+Seed set to 1
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 1 | h100=2.148 | 87.9s
+Seed set to 2
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 2 | h100=2.245 | 88.4s
+Seed set to 3
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 3 | h100=1.963 | 57.5s
+Seed set to 4
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 4 | h100=2.138 | 50.4s
+Seed set to 5
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 5 | h100=2.125 | 51.2s
+Seed set to 6
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 6 | h100=2.069 | 55.5s
+Seed set to 7
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 7 | h100=2.066 | 55.6s
+Seed set to 8
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 8 | h100=1.977 | 54.0s
+Seed set to 9
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s 9 | h100=2.082 | 64.1s
+Seed set to 10
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+`Trainer.fit` stopped: `max_steps=200` reached.
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores
+     PatchTST s10 | h100=1.945 | 59.9s
+Seed set to 1
+GPU available: False, used: False
+TPU available: False, using: 0 TPU cores

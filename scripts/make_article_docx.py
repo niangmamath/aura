@@ -249,6 +249,20 @@ def make_article(doc_path, data):
 
     # 2. Model
     _add_heading(doc, "2. The AURAv2 architecture", level=2)
+    _add_figure(doc, FIGURES / "architecture.png",
+                "Figure 0. AURAv2 architecture. The recurrent core "
+                "(blue) is standard: input x_t is combined with the "
+                "previous hidden state h_{t-1} through a gated "
+                "recurrent weight g_t W, with a slow-memory channel "
+                "m_t (orange) providing a low-frequency trace. The "
+                "readout maps [h_t ; m_t] to y_t. The novelty is the "
+                "detached controller (red): it reads the output "
+                "volatility s_t = |y_{t-1} - y_{t-2}| and adjusts the "
+                "scalar gain g_t outside the autograd graph (dashed "
+                "red). BPTT therefore cannot absorb the controller's "
+                "action, and the controller's contribution can be "
+                "isolated causally (Section 4.4).",
+                width_in=6.6)
     _add_para(doc,
         "AURAv2 is a single-layer recurrent network with hidden size H = 64. Let x_t "
         "denote the input at step t and h_t the hidden state. The recurrence is:")
@@ -1603,6 +1617,12 @@ def make_report(doc_path, data):
         "detaille toutes les equations, l'initialisation, l'ensemble des "
         "hyperparametres, et la justification des choix par rapport a "
         "AURA v0.1.")
+
+    _add_figure(doc, FIGURES / "architecture.png",
+                "Figure 2.0 - Schema d'architecture AURAv2. Coeur "
+                "recurrent (bleu), memoire lente (orange), controleur "
+                "detache (rouge).",
+                width_in=6.6)
 
     _add_para(doc, "2.1 Equations completes.", bold=True)
     _add_para(doc,
