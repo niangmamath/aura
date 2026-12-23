@@ -7,6 +7,9 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.env
+.env.*
+!.env.example
 
 # Data (download separately, see data/README.md)
 data/*.csv

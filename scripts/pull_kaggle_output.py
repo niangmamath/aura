@@ -24,7 +24,7 @@ def main() -> None:
         tmp = pathlib.Path(tmp_str)
         print(f"Pulling output of {kernel} into {tmp} ...", flush=True)
         r = subprocess.run(
-            ["kaggle", "kernels", "output", kernel, "-p", str(tmp)],
+            [sys.executable, "-m", "kaggle", "kernels", "output", kernel, "-p", str(tmp)],
             capture_output=True, text=True,
         )
         print(r.stdout)
