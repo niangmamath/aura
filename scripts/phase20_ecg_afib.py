@@ -13,12 +13,17 @@ Budget : 2 AURA + 3 Transformers x 5 seeds = 25 runs, estime ~2h CPU.
 Si signal favorable : extension n=10 (Phase 20bis).
 """
 from __future__ import annotations
-import sys, pathlib, time, csv, warnings
+import os, sys, pathlib, time, csv, warnings
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 warnings.filterwarnings("ignore")
 
 import numpy as np
 import torch
+
+# Kaggle: /kaggle/working is the only persisted writable dir.
+ON_KAGGLE = pathlib.Path("/kaggle/working").exists()
+HAS_GPU = torch.cuda.is_available()
+NF_ACCEL = "gpu" if HAS_GPU else "cpu"
 
 from src.config import Config
 from src.seeding import pick_device, set_seed
@@ -36,8 +41,25 @@ try:
 except Exception:
     HAVE_NF = False
 
-OUT = pathlib.Path("results/phase20")
+OUT = pathlib.Path("/kaggle/working/phase20") if ON_KAGGLE else pathlib.Path("results/phase20")
 OUT.mkdir(parents=True, exist_ok=True)
+
+
+def ensure_ecg_data() -> None:
+    """Auto-download MIT-BIH afdb record 04015 if missing (needed on Kaggle)."""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    csv_path = root / "data" / "ecg_afib_04015.csv"
+    if csv_path.exists():
+        return
+    print(f"[data] {csv_path} missing, downloading via wfdb...", flush=True)
+    sys.path.insert(0, str(root / "scripts"))
+    import download_physionet_afib as dl
+    dl.DATA = root / "data"
+    dl.DATA.mkdir(exist_ok=True)
+    dl.main()
+
+
+ensure_ecg_data()
 
 TASK = "ecg_afib"
 AURA_CONTROLLERS = ("fixed", "entropy")
@@ -72,9 +94,11 @@ def run_aura(controller: str, seed: int) -> dict:
 
 # ---------- Transformers ----------
 def build_nf_model(name: str, seed: int):
+    # devices=1 forces single-GPU (avoids NCCL DDP timeout on Kaggle T4x2).
     common = dict(h=H, input_size=INPUT, max_steps=200,
                   scaler_type="standard", random_seed=seed,
-                  accelerator="cpu", enable_progress_bar=False,
+                  accelerator=NF_ACCEL, devices=1,
+                  enable_progress_bar=False,
                   logger=False, enable_model_summary=False)
     if name == "PatchTST":
         return PatchTST(**common, hidden_size=16, patch_len=16, stride=8,

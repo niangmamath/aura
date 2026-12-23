@@ -1,0 +1,2 @@
+task,model,seed,test_mse,auto_rmse_h100,lambda_max,wall_s,error
+ecg_afib,AURA-fixed,1,0.04307669459866325,3.1116127967834473,0.01429210967805851,1550.4,

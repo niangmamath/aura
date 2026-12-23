@@ -18,6 +18,9 @@ data/*.txt
 .vscode/
 .idea/
 
+# Kaggle credentials (workspace-local fallback)
+.kaggle/
+
 # Model checkpoints
 *.pt
 *.pth

@@ -1,0 +1,18 @@
+# Keep repo lean on Kaggle. Supplements .gitignore (also respected).
+# Uses native gitignore syntax here: `!pattern` negates (re-includes).
+# The `+path/` / `-path/` syntax from the extension readme only applies to
+# "custom zip rules" passed at the prompt, NOT to this file.
+
+# Re-include the ECG data needed by Phase 20 (excluded by .gitignore's data/*.csv)
+!data/ecg_afib_04015.csv
+!data/ecg_afib_04015_annot.csv
+
+# Exclude things that would bloat the zip or aren't needed on Kaggle
+results/
+reference/
+notebooks/
+*.log
+*.docx
+*.pdf
+article/
+rapport/
