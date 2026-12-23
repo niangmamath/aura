@@ -315,6 +315,10 @@ def get_series(cfg: Config) -> np.ndarray:
         return load_nab_machine_temp(cfg)
     if cfg.task == "ecg_afib":
         return load_ecg_afib(cfg)
+    if cfg.task == "uci_har":
+        return load_uci_har(cfg)
+    if cfg.task == "ecg_multipatho":
+        return load_ecg_multipatho(cfg)
     raise ValueError(f"tâche inconnue : {cfg.task}")
 
 
@@ -338,6 +342,56 @@ def load_ecg_afib(cfg: Config) -> np.ndarray:
                 vals.append(float(parts[1]))
     arr = np.array(vals, dtype=np.float64)
     return (arr - arr.mean()) / (arr.std() + 1e-8)
+
+
+def load_uci_har(cfg: Config) -> np.ndarray:
+    """UCI HAR (Human Activity Recognition, smartphone accelerometer @ 50 Hz).
+
+    Phase 21. Concatenation of 6 activities from subject 1:
+    WALKING -> SITTING -> WALKING_UPSTAIRS -> LAYING -> STANDING -> WALKING_DOWNSTAIRS.
+    Abrupt regime switches between very different motion statistics. Uses
+    total_acc_x (dominant axis for walking). ~15000-20000 pts."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "data" / "uci_har_subject1.csv"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Run: python scripts/download_uci_har.py (missing {path})")
+    vals = []
+    with path.open() as f:
+        next(f)
+        for line in f:
+            parts = line.strip().split(",")
+            if len(parts) == 2:
+                vals.append(float(parts[1]))
+    arr = np.array(vals, dtype=np.float64)
+    return (arr - arr.mean()) / (arr.std() + 1e-8)
+
+
+def load_ecg_multipatho(cfg: Config) -> np.ndarray:
+    """Semi-synthetic multi-pathology ECG: 3 MIT-BIH Arrhythmia records with
+    very different rhythms concatenated at controlled boundaries.
+
+    Phase 22. Records: 100 (NSR), 207 (pacemaker + arrhythmia), 232 (atrial
+    pacing). Each 3 min @ 100 Hz = 18000 pts, concat total ~54000 pts.
+    Each segment z-normalized separately BEFORE concatenation to amplify the
+    regime difference AURA needs (vs single-record afdb where pathologies
+    share baseline). Phase 20 failed on afdb because N<->AFib transitions
+    were too subtle; here the regime signature is unambiguous."""
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "data" / "ecg_multipatho.csv"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Run: python scripts/download_ecg_multipatho.py (missing {path})")
+    vals = []
+    with path.open() as f:
+        next(f)
+        for line in f:
+            parts = line.strip().split(",")
+            if len(parts) == 2:
+                vals.append(float(parts[1]))
+    arr = np.array(vals, dtype=np.float64)
+    # No re-normalization: per-segment z-scoring already applied at download.
+    return arr
 
 
 # ----------------------------------------------------------------------
