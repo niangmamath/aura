@@ -1,0 +1,38 @@
+
+--- cell ctrl_off_gtf_off (controller=fixed, gtf_alpha=0.0) ---
+      ctrl_off_gtf_off s 1 | h100=2.213 | lam=+0.0275 | crashed=1 | 771.1s
+      ctrl_off_gtf_off s 2 | h100=2.191 | lam=+0.0199 | crashed=1 | 762.2s
+      ctrl_off_gtf_off s 3 | h100=0.782 | lam=+0.0213 | crashed=0 | 758.4s
+      ctrl_off_gtf_off s 4 | h100=2.106 | lam=+0.0427 | crashed=1 | 756.5s
+      ctrl_off_gtf_off s 5 | h100=0.782 | lam=+0.0263 | crashed=0 | 757.8s
+
+--- cell ctrl_off_gtf_on (controller=fixed, gtf_alpha=0.3) ---
+       ctrl_off_gtf_on s 1 | h100=1.123 | lam=+0.0211 | crashed=0 | 2414.7s
+       ctrl_off_gtf_on s 2 | h100=1.984 | lam=+0.0190 | crashed=1 | 2388.2s
+       ctrl_off_gtf_on s 3 | h100=1.573 | lam=+0.0258 | crashed=1 | 2378.3s
+       ctrl_off_gtf_on s 4 | h100=1.895 | lam=+0.0239 | crashed=1 | 2376.5s
+       ctrl_off_gtf_on s 5 | h100=1.158 | lam=+0.0346 | crashed=0 | 2375.4s
+
+--- cell ctrl_on_gtf_off (controller=novelty, gtf_alpha=0.0) ---
+       ctrl_on_gtf_off s 1 | h100=1.387 | lam=+0.0258 | crashed=0 | 816.1s
+       ctrl_on_gtf_off s 2 | h100=3.091 | lam=+0.0136 | crashed=1 | 808.1s
+       ctrl_on_gtf_off s 3 | h100=1.583 | lam=+0.0346 | crashed=1 | 812.8s
+       ctrl_on_gtf_off s 4 | h100=1.477 | lam=+0.0367 | crashed=0 | 805.3s
+       ctrl_on_gtf_off s 5 | h100=0.768 | lam=+0.0179 | crashed=0 | 807.6s
+
+--- cell ctrl_on_gtf_on (controller=novelty, gtf_alpha=0.3) ---
+        ctrl_on_gtf_on s 1 | h100=1.776 | lam=+0.0207 | crashed=1 | 2419.8s
+        ctrl_on_gtf_on s 2 | h100=1.814 | lam=+0.0293 | crashed=1 | 2418.0s
+        ctrl_on_gtf_on s 3 | h100=2.011 | lam=+0.0324 | crashed=1 | 2437.3s
+        ctrl_on_gtf_on s 4 | h100=1.719 | lam=+0.0335 | crashed=1 | 2453.4s
+        ctrl_on_gtf_on s 5 | h100=1.338 | lam=+0.0320 | crashed=0 | 2464.5s
+
+wrote /kaggle/working/phase24/phase24_raw.csv
+
+=== SUMMARY per cell (lower h100 = better; crash_rate 0 = stable) ===
+      ctrl_off_gtf_off | crashed 3/5 | median(all)=2.106 | median(non-crashed)=0.782
+       ctrl_off_gtf_on | crashed 3/5 | median(all)=1.573 | median(non-crashed)=1.140
+       ctrl_on_gtf_off | crashed 2/5 | median(all)=1.477 | median(non-crashed)=1.387
+        ctrl_on_gtf_on | crashed 4/5 | median(all)=1.776 | median(non-crashed)=1.338
+
+TOTAL : 31982s
