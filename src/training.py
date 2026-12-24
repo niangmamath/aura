@@ -21,6 +21,110 @@ from .config import Config
 from .models import Persistence, AURAv2
 
 
+# ----------------------------------------------------------------------
+# Generalized Teacher Forcing (Hess et al., 2023 — arXiv 2306.04406)
+# ----------------------------------------------------------------------
+# GTF injecte le target dans la trajectoire d'un RNN entraîné en BPTT :
+#     z̃_t = (1 - α) z_t + α z̄_t,
+# où z̄_t est un "teacher latent" tel que readout(z̄_t) ≈ y_target_t.
+#
+# Dans Hess, l'observation est linéaire (y = B z), donc z̄ = B⁺ y. Ici
+# le readout d'AURA est un MLP. On linéarise au premier ordre autour de
+# z_t : une étape de Newton sur le résidu suffit (cheap, car hidden≈64
+# et output_dim est petit) :
+#     r_t  = y_target_t - readout(z_t)
+#     J_t  = ∂readout/∂z_t   (Jacobian par échantillon)
+#     δz_t = J_t⁺ r_t        (moindres carrés batché)
+#     z̃_t = z_t + α δz_t
+# Le gradient passe toujours par z_t ; la correction α δz_t "ancre"
+# la trajectoire sur un bassin cohérent avec le target.
+#
+# α = 1 - 1/σ̃_max (Hess 2023) ; en pratique on commence α=0.3.
+
+def _aura_v2_gtf_forward(
+    model: "AURAv2",
+    sequence: torch.Tensor,
+    target: torch.Tensor,
+    alpha: float,
+) -> torch.Tensor:
+    """Forward step-par-step d'AURAv2 avec correction GTF sur l'état latent.
+
+    sequence : [B, T, D] (entrées, identiques au forward standard).
+    target   : [B, T, D] (cible à produire au même pas).
+    alpha    : poids de la correction GTF dans [0, 1]. 0 = forward standard.
+    Retourne les prédictions [B, T, D].
+    """
+    b, t, _ = sequence.shape
+    device = sequence.device
+    h = torch.zeros(b, model.hidden_size, device=device)
+    m = torch.zeros_like(h) if model.use_slow_memory else None
+    gain = torch.full((b, 1), float(model.initial_gain), device=device)
+
+    prev_input = sequence[:, 0, :]
+    prev_pred = prev_input.detach()
+    prev_prev_pred = prev_input.detach()
+    prev_log_sigma = torch.zeros(b, 1, device=device)
+
+    preds = []
+    for step in range(t):
+        x = sequence[:, step, :]
+
+        with torch.no_grad():
+            novelty = (x - prev_input).abs().mean(dim=-1, keepdim=True).detach()
+            error = (prev_pred - x).abs().mean(dim=-1, keepdim=True).detach()
+            out_vol = (prev_pred - prev_prev_pred).abs().mean(dim=-1, keepdim=True).detach()
+        gain = model._update_gain(gain, novelty, error, out_vol, prev_log_sigma)
+
+        rec = model.recurrent_projection(h)
+        inp = model.input_projection(x)
+        if model.use_slow_memory:
+            mem = model.memory_projection(m)
+            pre = gain * rec + inp + mem
+        else:
+            pre = gain * rec + inp
+        a = torch.tanh(pre)
+        if model.alpha >= 0.999:
+            h = a
+        else:
+            h = (1.0 - model.alpha) * h + model.alpha * a
+        if model.use_slow_memory:
+            m = (1.0 - model.memory_rate) * m + model.memory_rate * h
+            feat = torch.cat([h, m], dim=-1)
+        else:
+            feat = h
+
+        y = model.readout(feat)
+
+        # ---------- correction GTF (linéarisation du readout) --------
+        if alpha > 0.0:
+            y_target = target[:, step, :]
+            r = (y_target - y).detach()  # résidu, pas de gradient par le target
+            # Jacobian per-échantillon : (B, out_dim, feat_dim)
+            feat_detached = feat.detach().requires_grad_(True)
+            J = torch.autograd.functional.jacobian(
+                lambda f: model.readout(f).sum(dim=0),
+                feat_detached,
+                create_graph=False,
+                vectorize=True,
+            )
+            # J shape: (out_dim, B, feat_dim) -> permute to (B, out_dim, feat_dim)
+            if J.dim() == 3:
+                J = J.permute(1, 0, 2)
+            # Moindres carrés batché : solve J δ = r, δ shape (B, feat_dim)
+            delta_feat = torch.linalg.lstsq(J, r.unsqueeze(-1)).solution.squeeze(-1)
+            dh = delta_feat[:, : model.hidden_size]
+            # On n'applique la correction qu'à h (pas à m, qui est une trace lente)
+            h = h + alpha * dh.detach()
+        # -------------------------------------------------------------
+
+        preds.append(y)
+        prev_prev_pred = prev_pred
+        prev_input = x
+        prev_pred = y.detach()
+
+    return torch.stack(preds, dim=1)
+
+
 def _jacobian_log_norm(model: nn.Module) -> torch.Tensor | None:
     """Pour Gradient Flossing : log de la norme operateur de g*W (en espérance).
 
@@ -79,6 +183,7 @@ def train_model(
     name: str = "",
     verbose: bool = True,
     floss_weight: float = 0.0,
+    gtf_alpha: float = 0.0,
 ) -> tuple[nn.Module, History]:
     """Entraîne le modèle. Retourne (modèle avec meilleurs poids, historique)."""
     device = cfg.device
@@ -100,6 +205,9 @@ def train_model(
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.learning_rate)
     loss_fn = nn.MSELoss()
     probabilistic = isinstance(model, AURAv2) and getattr(model, "probabilistic", False)
+    use_gtf = gtf_alpha > 0.0 and isinstance(model, AURAv2) and not probabilistic
+    if gtf_alpha > 0.0 and not use_gtf and verbose:
+        print(f"{name:>12s} | GTF ignoré (modèle incompatible : probabilistic ou non-AURAv2)")
 
     history = History()
     best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -117,6 +225,9 @@ def train_model(
                 # NLL gaussienne (dim scalaire par pas) : 0.5*(log 2pi + 2*log_sigma + (y-mu)^2/sigma^2)
                 inv_var = torch.exp(-2.0 * log_sigma)
                 loss = (log_sigma + 0.5 * (yb - pred) ** 2 * inv_var).mean()
+            elif use_gtf:
+                pred = _aura_v2_gtf_forward(model, xb, yb, gtf_alpha)
+                loss = loss_fn(pred, yb)
             else:
                 pred = model(xb)
                 loss = loss_fn(pred, yb)
