@@ -1,0 +1,133 @@
+=== Phase 25: basin signature on Phase 22 baseline ===
+  seeds=[1, 2, 3, 4, 5], instrumented_epochs=2, total_epochs=20
+  base config: {'v2_spectral_scale': 1.3, 'v2_initial_gain': 1.2, 'learning_rate': 0.001, 'grad_clip': 1.0}
+
+--- seed 1 ---
+    seed 1 ep 01/20 | train=0.16934 | val=0.05586 | best=0.05586
+    seed 1 ep 02/20 | train=0.08134 | val=0.04348 | best=0.04348
+    seed 1 ep 03/20 | train=0.06986 | val=0.03836 | best=0.03836
+    seed 1 ep 04/20 | train=0.06225 | val=0.03467 | best=0.03467
+    seed 1 ep 05/20 | train=0.05799 | val=0.03257 | best=0.03257
+    seed 1 ep 06/20 | train=0.05469 | val=0.02960 | best=0.02960
+    seed 1 ep 07/20 | train=0.05194 | val=0.02973 | best=0.02960
+    seed 1 ep 08/20 | train=0.04976 | val=0.02856 | best=0.02856
+    seed 1 ep 09/20 | train=0.04792 | val=0.02761 | best=0.02761
+    seed 1 ep 10/20 | train=0.04635 | val=0.02633 | best=0.02633
+    seed 1 ep 11/20 | train=0.04481 | val=0.02589 | best=0.02589
+    seed 1 ep 12/20 | train=0.04347 | val=0.02611 | best=0.02589
+    seed 1 ep 13/20 | train=0.04244 | val=0.02573 | best=0.02573
+    seed 1 ep 14/20 | train=0.04140 | val=0.02395 | best=0.02395
+    seed 1 ep 15/20 | train=0.04041 | val=0.02308 | best=0.02308
+    seed 1 ep 16/20 | train=0.03953 | val=0.02309 | best=0.02308
+    seed 1 ep 17/20 | train=0.03861 | val=0.02319 | best=0.02308
+    seed 1 ep 18/20 | train=0.03795 | val=0.02272 | best=0.02272
+    seed 1 ep 19/20 | train=0.03729 | val=0.02174 | best=0.02174
+    seed 1 ep 20/20 | train=0.03675 | val=0.02111 | best=0.02111
+    seed 1 FINAL | h100=2.213 | lam=+0.0211 | basin=BAD | 796.0s
+
+--- seed 2 ---
+    seed 2 ep 01/20 | train=0.16039 | val=0.05234 | best=0.05234
+    seed 2 ep 02/20 | train=0.07989 | val=0.04056 | best=0.04056
+    seed 2 ep 03/20 | train=0.06752 | val=0.03681 | best=0.03681
+    seed 2 ep 04/20 | train=0.06125 | val=0.03256 | best=0.03256
+    seed 2 ep 05/20 | train=0.05705 | val=0.03133 | best=0.03133
+    seed 2 ep 06/20 | train=0.05369 | val=0.02982 | best=0.02982
+    seed 2 ep 07/20 | train=0.05101 | val=0.02867 | best=0.02867
+    seed 2 ep 08/20 | train=0.04891 | val=0.02731 | best=0.02731
+    seed 2 ep 09/20 | train=0.04718 | val=0.02837 | best=0.02731
+    seed 2 ep 10/20 | train=0.04570 | val=0.02613 | best=0.02613
+    seed 2 ep 11/20 | train=0.04432 | val=0.02598 | best=0.02598
+    seed 2 ep 12/20 | train=0.04315 | val=0.02440 | best=0.02440
+    seed 2 ep 13/20 | train=0.04200 | val=0.02460 | best=0.02440
+    seed 2 ep 14/20 | train=0.04101 | val=0.02289 | best=0.02289
+    seed 2 ep 15/20 | train=0.04024 | val=0.02199 | best=0.02199
+    seed 2 ep 16/20 | train=0.03932 | val=0.02288 | best=0.02199
+    seed 2 ep 17/20 | train=0.03856 | val=0.02224 | best=0.02199
+    seed 2 ep 18/20 | train=0.03803 | val=0.02138 | best=0.02138
+    seed 2 ep 19/20 | train=0.03744 | val=0.02108 | best=0.02108
+    seed 2 ep 20/20 | train=0.03675 | val=0.02075 | best=0.02075
+    seed 2 FINAL | h100=2.191 | lam=+0.0273 | basin=BAD | 790.8s
+
+--- seed 3 ---
+    seed 3 ep 01/20 | train=0.16399 | val=0.05765 | best=0.05765
+    seed 3 ep 02/20 | train=0.08182 | val=0.04178 | best=0.04178
+    seed 3 ep 03/20 | train=0.07046 | val=0.03734 | best=0.03734
+    seed 3 ep 04/20 | train=0.06265 | val=0.03388 | best=0.03388
+    seed 3 ep 05/20 | train=0.06232 | val=0.03288 | best=0.03288
+    seed 3 ep 06/20 | train=0.05569 | val=0.03001 | best=0.03001
+    seed 3 ep 07/20 | train=0.05295 | val=0.02945 | best=0.02945
+    seed 3 ep 08/20 | train=0.05093 | val=0.02833 | best=0.02833
+    seed 3 ep 09/20 | train=0.04904 | val=0.02736 | best=0.02736
+    seed 3 ep 10/20 | train=0.04765 | val=0.02684 | best=0.02684
+    seed 3 ep 11/20 | train=0.04635 | val=0.02712 | best=0.02684
+    seed 3 ep 12/20 | train=0.04504 | val=0.02533 | best=0.02533
+    seed 3 ep 13/20 | train=0.04380 | val=0.02642 | best=0.02533
+    seed 3 ep 14/20 | train=0.04281 | val=0.02519 | best=0.02519
+    seed 3 ep 15/20 | train=0.04165 | val=0.02393 | best=0.02393
+    seed 3 ep 16/20 | train=0.04088 | val=0.02349 | best=0.02349
+    seed 3 ep 17/20 | train=0.04007 | val=0.02276 | best=0.02276
+    seed 3 ep 18/20 | train=0.03932 | val=0.02229 | best=0.02229
+    seed 3 ep 19/20 | train=0.03874 | val=0.02237 | best=0.02229
+    seed 3 ep 20/20 | train=0.03804 | val=0.02211 | best=0.02211
+    seed 3 FINAL | h100=0.782 | lam=+0.0174 | basin=GOOD | 836.0s
+
+--- seed 4 ---
+    seed 4 ep 01/20 | train=0.15989 | val=0.05623 | best=0.05623
+    seed 4 ep 02/20 | train=0.08059 | val=0.04203 | best=0.04203
+    seed 4 ep 03/20 | train=0.06879 | val=0.03787 | best=0.03787
+    seed 4 ep 04/20 | train=0.06290 | val=0.03359 | best=0.03359
+    seed 4 ep 05/20 | train=0.05876 | val=0.03237 | best=0.03237
+    seed 4 ep 06/20 | train=0.05536 | val=0.03204 | best=0.03204
+    seed 4 ep 07/20 | train=0.05258 | val=0.02930 | best=0.02930
+    seed 4 ep 08/20 | train=0.05032 | val=0.02815 | best=0.02815
+    seed 4 ep 09/20 | train=0.04830 | val=0.02793 | best=0.02793
+    seed 4 ep 10/20 | train=0.04651 | val=0.02752 | best=0.02752
+    seed 4 ep 11/20 | train=0.04503 | val=0.02587 | best=0.02587
+    seed 4 ep 12/20 | train=0.04336 | val=0.02564 | best=0.02564
+    seed 4 ep 13/20 | train=0.04242 | val=0.02544 | best=0.02544
+    seed 4 ep 14/20 | train=0.04132 | val=0.02366 | best=0.02366
+    seed 4 ep 15/20 | train=0.04034 | val=0.02404 | best=0.02366
+    seed 4 ep 16/20 | train=0.03934 | val=0.02281 | best=0.02281
+    seed 4 ep 17/20 | train=0.03852 | val=0.02280 | best=0.02280
+    seed 4 ep 18/20 | train=0.03791 | val=0.02263 | best=0.02263
+    seed 4 ep 19/20 | train=0.03711 | val=0.02192 | best=0.02192
+    seed 4 ep 20/20 | train=0.03659 | val=0.02181 | best=0.02181
+    seed 4 FINAL | h100=2.106 | lam=+0.0378 | basin=BAD | 779.6s
+
+--- seed 5 ---
+    seed 5 ep 01/20 | train=0.16628 | val=0.05305 | best=0.05305
+    seed 5 ep 02/20 | train=0.07837 | val=0.04026 | best=0.04026
+    seed 5 ep 03/20 | train=0.06745 | val=0.03507 | best=0.03507
+    seed 5 ep 04/20 | train=0.06149 | val=0.03212 | best=0.03212
+    seed 5 ep 05/20 | train=0.05868 | val=0.03096 | best=0.03096
+    seed 5 ep 06/20 | train=0.05420 | val=0.03036 | best=0.03036
+    seed 5 ep 07/20 | train=0.05144 | val=0.02807 | best=0.02807
+    seed 5 ep 08/20 | train=0.04930 | val=0.03032 | best=0.02807
+    seed 5 ep 09/20 | train=0.04741 | val=0.02719 | best=0.02719
+    seed 5 ep 10/20 | train=0.04564 | val=0.02626 | best=0.02626
+    seed 5 ep 11/20 | train=0.04422 | val=0.02433 | best=0.02433
+    seed 5 ep 12/20 | train=0.04248 | val=0.02428 | best=0.02428
+    seed 5 ep 13/20 | train=0.04140 | val=0.02339 | best=0.02339
+    seed 5 ep 14/20 | train=0.04011 | val=0.02213 | best=0.02213
+    seed 5 ep 15/20 | train=0.03922 | val=0.02244 | best=0.02213
+    seed 5 ep 16/20 | train=0.03829 | val=0.02135 | best=0.02135
+    seed 5 ep 17/20 | train=0.03760 | val=0.02087 | best=0.02087
+    seed 5 ep 18/20 | train=0.03687 | val=0.02120 | best=0.02087
+    seed 5 ep 19/20 | train=0.03635 | val=0.01989 | best=0.01989
+    seed 5 ep 20/20 | train=0.03574 | val=0.01988 | best=0.01988
+    seed 5 FINAL | h100=0.782 | lam=+0.0224 | basin=GOOD | 772.7s
+
+wrote /kaggle/working/phase25/phase25_batch_log.csv (4920 rows)
+wrote /kaggle/working/phase25/phase25_epoch_log.csv (100 rows)
+wrote /kaggle/working/phase25/phase25_final.csv (5 rows)
+
+=== Separability pre-analysis (good vs bad over instrumented window) ===
+  good_seeds=[3, 5]  bad_seeds=[1, 2, 4]
+         loss | good=+0.4960+/-0.2392 | bad=+0.4589+/-0.1883 | d=+0.17
+       h_norm | good=+5.5917+/-0.2003 | bad=+5.5754+/-0.2143 | d=+0.08
+   saturation | good=+0.0684+/-0.0150 | bad=+0.0573+/-0.0281 | d=+0.50
+    gain_mean | good=+1.2000+/-0.0000 | bad=+1.2000+/-0.0000 | d=+0.00
+     eff_gain | good=+1.6813+/-0.0742 | bad=+1.6849+/-0.0916 | d=-0.04
+    grad_norm | good=+1.0427+/-0.5431 | bad=+0.9931+/-0.5744 | d=+0.09
+
+TOTAL : 3975s
