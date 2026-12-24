@@ -1,0 +1,46 @@
+
+--- variant baseline ---
+    baseline s 1 | h100=2.213 | lam=+0.0275 | crashed=1 | 789.2s
+    baseline s 2 | h100=2.191 | lam=+0.0199 | crashed=1 | 776.7s
+    baseline s 3 | h100=0.782 | lam=+0.0213 | crashed=0 | 776.3s
+    baseline s 4 | h100=2.106 | lam=+0.0427 | crashed=1 | 777.2s
+    baseline s 5 | h100=0.782 | lam=+0.0263 | crashed=0 | 773.3s
+
+--- variant rho_low ---
+     rho_low s 1 | h100=0.675 | lam=+0.0315 | crashed=0 | 774.5s
+     rho_low s 2 | h100=1.231 | lam=+0.0206 | crashed=0 | 775.6s
+     rho_low s 3 | h100=0.862 | lam=+0.0288 | crashed=0 | 773.7s
+     rho_low s 4 | h100=1.644 | lam=+0.0230 | crashed=1 | 773.5s
+     rho_low s 5 | h100=1.351 | lam=+0.0312 | crashed=0 | 774.3s
+
+--- variant rho_mid ---
+     rho_mid s 1 | h100=0.676 | lam=+0.0222 | crashed=0 | 773.5s
+     rho_mid s 2 | h100=1.205 | lam=+0.0252 | crashed=0 | 771.5s
+     rho_mid s 3 | h100=1.187 | lam=+0.0245 | crashed=0 | 768.9s
+     rho_mid s 4 | h100=1.812 | lam=+0.0267 | crashed=1 | 776.7s
+     rho_mid s 5 | h100=1.635 | lam=+0.0242 | crashed=1 | 773.3s
+
+--- variant lr_low ---
+      lr_low s 1 | h100=1.874 | lam=+0.0223 | crashed=1 | 767.9s
+      lr_low s 2 | h100=1.456 | lam=+0.0230 | crashed=0 | 769.4s
+      lr_low s 3 | h100=0.779 | lam=+0.0200 | crashed=0 | 768.5s
+      lr_low s 4 | h100=1.565 | lam=+0.0197 | crashed=1 | 773.3s
+      lr_low s 5 | h100=1.644 | lam=+0.0253 | crashed=1 | 773.0s
+
+--- variant combo ---
+       combo s 1 | h100=1.053 | lam=+0.0166 | crashed=0 | 774.2s
+       combo s 2 | h100=1.038 | lam=+0.0296 | crashed=0 | 772.7s
+       combo s 3 | h100=0.847 | lam=+0.0240 | crashed=0 | 773.8s
+       combo s 4 | h100=1.580 | lam=+0.0181 | crashed=1 | 774.2s
+       combo s 5 | h100=1.388 | lam=+0.0224 | crashed=0 | 767.8s
+
+wrote /kaggle/working/phase23/phase23_raw.csv
+
+=== SUMMARY per variant (lower h100 = better; crash_rate 0 = stable) ===
+    baseline | crashed 3/5 | median(all)=2.106 | median(non-crashed)=0.782
+     rho_low | crashed 1/5 | median(all)=1.231 | median(non-crashed)=1.047
+     rho_mid | crashed 2/5 | median(all)=1.205 | median(non-crashed)=1.187
+      lr_low | crashed 3/5 | median(all)=1.565 | median(non-crashed)=1.118
+       combo | crashed 1/5 | median(all)=1.053 | median(non-crashed)=1.046
+
+TOTAL : 19343s
