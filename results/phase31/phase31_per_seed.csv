@@ -1,0 +1,61 @@
+model,task,seed,test_mse,auto_rmse_h100,lambda_max,wall_s,error
+AURA,mackey_glass,1,0.001037197472977732,0.5195673108100891,-0.04912903818712208,152.7,
+AURA,mackey_glass,2,0.0009483093933764047,0.4050968885421753,0.001324384868346927,144.5,
+AURA,mackey_glass,3,0.0011054592862110475,0.6537275314331055,-0.03244791972360629,144.5,
+AURA,mackey_glass,4,0.001245251375530464,0.33621954917907715,-0.04131624917032546,144.4,
+AURA,mackey_glass,5,0.0011165756110123894,0.5496666431427002,-0.02738024626582709,144.7,
+AURA,mackey_glass,6,0.0009975986946776714,0.4401613473892212,-0.034011961558989806,143.8,
+AURA,mackey_glass,7,0.001099647127077247,0.27164608240127563,-0.05032137129768236,145.1,
+AURA,mackey_glass,8,0.001034877429513191,0.5582159757614136,-0.02734188013571614,144.3,
+AURA,mackey_glass,9,0.001069701205360866,0.2960169017314911,-0.03448879194834388,144.3,
+AURA,mackey_glass,10,0.001064239739493443,0.43743833899497986,-0.08082104684599893,143.6,
+GRU,mackey_glass,1,0.0008323734593239186,0.845770537853241,0.1781908321309281,9.1,
+GRU,mackey_glass,2,0.0008174320225455672,0.9745827913284302,0.11978713189810333,5.3,
+GRU,mackey_glass,3,0.0007953899409365795,0.7422819137573242,0.14007365583157724,5.4,
+GRU,mackey_glass,4,0.0007873306925498198,0.9164950251579285,0.13806657198788608,5.3,
+GRU,mackey_glass,5,0.0008136571910093248,0.8380995392799377,0.09706754366980863,5.3,
+GRU,mackey_glass,6,0.000805014466285003,0.7532586455345154,0.15035513915963022,5.3,
+GRU,mackey_glass,7,0.0008702889480033417,0.8012378811836243,0.1876562596616321,5.3,
+GRU,mackey_glass,8,0.0008980625607292873,0.9879621863365173,0.19941213776895567,5.4,
+GRU,mackey_glass,9,0.000782869013359364,0.8399181365966797,0.15660675896018053,5.2,
+GRU,mackey_glass,10,0.0008765912682462066,0.9418493509292603,0.1787714934877701,5.3,
+AURA,lorenz,1,0.0002736322259739012,0.7898708581924438,-0.0800919846190337,145.0,
+AURA,lorenz,2,0.0004219828678518241,0.9035452008247375,-0.07234325314185039,116.7,
+AURA,lorenz,3,0.0002726624177289442,1.1043756008148193,-0.02845903085749611,146.7,
+AURA,lorenz,4,0.00029933853221285084,1.3690345287322998,-0.06329683458111672,145.8,
+AURA,lorenz,5,0.00029134219201292644,1.5549604892730713,-0.07595037721997976,146.7,
+AURA,lorenz,6,0.00023935270433502606,1.3346753120422363,-0.07717659643759464,145.2,
+AURA,lorenz,7,0.0002619507525862727,1.2967867851257324,-0.033561199126140646,145.6,
+AURA,lorenz,8,0.0003604898238389923,0.6152642369270325,-0.053215851494888236,122.3,
+AURA,lorenz,9,0.00031198426524876145,1.2242496013641357,-0.04360623522388689,145.3,
+AURA,lorenz,10,0.0003161908416461734,1.5941270589828491,-0.06598937697402438,145.5,
+GRU,lorenz,1,0.0001430665220596877,1.2710602283477783,-0.007576884905771032,5.7,
+GRU,lorenz,2,0.00014163719372154162,1.2343913316726685,0.011949511742118845,5.7,
+GRU,lorenz,3,0.00015402737637151083,1.655945897102356,0.024780125377330396,5.6,
+GRU,lorenz,4,0.00016883729265413608,1.2149255275726318,0.007165934286709134,5.6,
+GRU,lorenz,5,0.0001424163299080255,1.2000433206558228,0.006883707851016832,5.6,
+GRU,lorenz,6,0.00014918037047079071,1.2593519687652588,0.02095853697252839,5.7,
+GRU,lorenz,7,0.00015118108076100147,1.320151925086975,0.024650401212258335,5.6,
+GRU,lorenz,8,0.0001395198039450703,1.1803005933761597,0.006716785028693846,5.7,
+GRU,lorenz,9,0.00014115932323441116,1.113152027130127,0.010922889458580966,5.6,
+GRU,lorenz,10,0.0001696842696978793,1.0862354040145874,0.0349881441173079,5.6,
+AURA,ecg_multipatho,1,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,2,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,3,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,4,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,5,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,6,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,7,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,8,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,9,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+AURA,ecg_multipatho,10,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,1,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,2,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,3,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,4,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,5,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,6,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,7,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,8,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,9,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
+GRU,ecg_multipatho,10,nan,nan,nan,0.0,Run: python scripts/download_ecg_multipatho.py (missing /kaggle/working/data/ecg_multipatho.csv)
