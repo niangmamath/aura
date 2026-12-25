@@ -111,7 +111,7 @@ def main() -> None:
         "Lorenz-63, multi-pathology ECG) showing that AURAv2 at ρ = 1.30 with the "
         "fixed-gain controller produces an h100 distribution whose left tail is "
         "significantly below that of a GRU baseline (Mann-Whitney one-sided on "
-        "best-5 seeds p ≤ 0.005 on all three datasets; KS D = 0.95 on Mackey-Glass). "
+        "best-5 seeds p ≤ 0.0045 on all three datasets; KS D = 0.95 on Mackey-Glass). "
         "A downstream train-K-select-by-h100 protocol beats PatchTST with "
         "probability 0.95-1.00 for AURA (vs 0.00-0.97 for GRU) at K = 10."
     )
