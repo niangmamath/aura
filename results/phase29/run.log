@@ -1,0 +1,102 @@
+=== Phase 29 — Lorenz replication ===
+  task = lorenz
+  AURA seeds     = 15
+  GRU seeds      = 20
+  PatchTST seeds = 10
+
+--- AURA v2 ---
+       AURA s 1 | test_mse=0.0003 | h100=0.790 | 142s
+       AURA s 2 | test_mse=0.0004 | h100=0.904 | 106s
+       AURA s 3 | test_mse=0.0003 | h100=1.104 | 140s
+       AURA s 4 | test_mse=0.0003 | h100=1.369 | 140s
+       AURA s 5 | test_mse=0.0003 | h100=1.555 | 140s
+       AURA s 6 | test_mse=0.0002 | h100=1.335 | 141s
+       AURA s 7 | test_mse=0.0003 | h100=1.297 | 139s
+       AURA s 8 | test_mse=0.0004 | h100=0.615 | 113s
+       AURA s 9 | test_mse=0.0003 | h100=1.224 | 140s
+       AURA s10 | test_mse=0.0003 | h100=1.594 | 138s
+       AURA s11 | test_mse=0.0002 | h100=0.906 | 139s
+       AURA s12 | test_mse=0.0003 | h100=0.483 | 140s
+       AURA s13 | test_mse=0.0003 | h100=0.531 | 140s
+       AURA s14 | test_mse=0.0003 | h100=0.539 | 140s
+       AURA s15 | test_mse=0.0002 | h100=1.091 | 140s
+
+--- GRU ---
+        GRU s 1 | test_mse=0.0001 | h100=1.271 | 10s
+        GRU s 2 | test_mse=0.0001 | h100=1.234 | 6s
+        GRU s 3 | test_mse=0.0002 | h100=1.656 | 6s
+        GRU s 4 | test_mse=0.0002 | h100=1.215 | 6s
+        GRU s 5 | test_mse=0.0001 | h100=1.200 | 6s
+        GRU s 6 | test_mse=0.0001 | h100=1.259 | 6s
+        GRU s 7 | test_mse=0.0002 | h100=1.320 | 6s
+        GRU s 8 | test_mse=0.0001 | h100=1.180 | 6s
+        GRU s 9 | test_mse=0.0001 | h100=1.113 | 6s
+        GRU s10 | test_mse=0.0002 | h100=1.086 | 6s
+        GRU s11 | test_mse=0.0001 | h100=1.268 | 6s
+        GRU s12 | test_mse=0.0002 | h100=1.319 | 6s
+        GRU s13 | test_mse=0.0002 | h100=1.243 | 6s
+        GRU s14 | test_mse=0.0002 | h100=1.452 | 6s
+        GRU s15 | test_mse=0.0002 | h100=1.001 | 6s
+        GRU s16 | test_mse=0.0001 | h100=1.000 | 6s
+        GRU s17 | test_mse=0.0002 | h100=1.010 | 6s
+        GRU s18 | test_mse=0.0001 | h100=1.274 | 6s
+        GRU s19 | test_mse=0.0001 | h100=1.514 | 6s
+        GRU s20 | test_mse=0.0001 | h100=1.324 | 6s
+
+--- PatchTST (anchor) ---
+   PatchTST s 1 | test_mse=0.0029 | h100=0.769 | 5s
+   PatchTST s 2 | test_mse=0.0019 | h100=0.765 | 4s
+   PatchTST s 3 | test_mse=0.0064 | h100=0.769 | 4s
+   PatchTST s 4 | test_mse=0.0032 | h100=0.766 | 4s
+   PatchTST s 5 | test_mse=0.0031 | h100=0.771 | 4s
+   PatchTST s 6 | test_mse=0.0004 | h100=0.770 | 4s
+   PatchTST s 7 | test_mse=0.0012 | h100=0.764 | 4s
+   PatchTST s 8 | test_mse=0.0013 | h100=0.760 | 4s
+   PatchTST s 9 | test_mse=0.0038 | h100=0.766 | 4s
+   PatchTST s10 | test_mse=0.0030 | h100=0.768 | 4s
+
+wrote /kaggle/working/phase29/phase29_per_seed.csv
+
+======================================================================
+h100 DISTRIBUTION — AURA vs GRU on Lorenz
+======================================================================
+    stat |       AURA |        GRU
+       n |     15.000 |     20.000
+     min |      0.483 |      1.000
+     p10 |      0.534 |      1.009
+     p25 |      0.703 |      1.164
+     med |      1.091 |      1.251
+     p75 |      1.316 |      1.319
+     p90 |      1.481 |      1.458
+     max |      1.594 |      1.656
+    mean |      1.022 |      1.247
+     std |      0.375 |      0.167
+      cv |      0.367 |      0.134
+    skew |     -0.046 |      0.547
+    kurt |     -1.271 |      0.328
+
+PatchTST reference: mean h100 = 0.767 (n=10)
+P(h100 < PatchTST_mean): AURA=0.27  GRU=0.00
+
+--- statistical tests ---
+MW one-sided (AURA<GRU full)      : U=102.0 p=0.0548
+MW one-sided bot-5 (AURA<GRU tail): U=0.0 p=0.0045
+  AURA bot-5 mean = 0.592 vs GRU bot-5 mean = 1.042
+Levene (variance equality)        : W=13.344
+KS 2-sample                       : D=0.467 p=0.0317
+
+--- P(min of K seeds < PatchTST) ---
+  K= 1 | AURA=0.27  GRU=0.00
+  K= 3 | AURA=0.61  GRU=0.00
+  K= 5 | AURA=0.79  GRU=0.00
+  K=10 | AURA=0.95  GRU=0.00
+
+wrote /kaggle/working/phase29/phase29_summary.csv
+
+======================================================================
+REPLICATION VERDICT (AURA left-heavy h100 on Lorenz)
+======================================================================
+  REPLICATED : AURA bot-5 < GRU bot-5 (p<0.05) AND AURA std > GRU std.
+               Left-heavy h100 is an architectural property, not dataset.
+
+TOTAL : 2207s
