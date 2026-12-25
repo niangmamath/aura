@@ -1,0 +1,95 @@
+=== Phase 28 — decoupling test (10 seeds per model) ===
+  local  : ('gru', 'rnn', 'esn')
+  NF     : ('PatchTST', 'Informer', 'Autoformer')
+
+--- GRU ---
+          GRU s 1 | test_mse=0.0388 | h100=1.385 | 38s
+          GRU s 2 | test_mse=0.0380 | h100=1.562 | 33s
+          GRU s 3 | test_mse=0.0352 | h100=1.039 | 33s
+          GRU s 4 | test_mse=0.0381 | h100=1.427 | 33s
+          GRU s 5 | test_mse=0.0410 | h100=1.232 | 33s
+          GRU s 6 | test_mse=0.0393 | h100=1.349 | 33s
+          GRU s 7 | test_mse=0.0363 | h100=1.503 | 33s
+          GRU s 8 | test_mse=0.0390 | h100=1.306 | 34s
+          GRU s 9 | test_mse=0.0379 | h100=1.851 | 34s
+          GRU s10 | test_mse=0.0379 | h100=2.568 | 34s
+--- RNN ---
+          RNN s 1 | test_mse=0.0543 | h100=1.416 | 32s
+          RNN s 2 | test_mse=0.0524 | h100=1.254 | 32s
+          RNN s 3 | test_mse=0.0545 | h100=1.624 | 32s
+          RNN s 4 | test_mse=0.0539 | h100=1.571 | 32s
+          RNN s 5 | test_mse=0.0493 | h100=0.990 | 32s
+          RNN s 6 | test_mse=0.0547 | h100=1.892 | 32s
+          RNN s 7 | test_mse=0.0511 | h100=1.958 | 32s
+          RNN s 8 | test_mse=0.0539 | h100=1.135 | 32s
+          RNN s 9 | test_mse=0.0539 | h100=2.055 | 32s
+          RNN s10 | test_mse=0.0520 | h100=1.828 | 32s
+--- ESN ---
+          ESN s 1 | test_mse=0.5288 | h100=2.789 | 200s
+          ESN s 2 | test_mse=0.5260 | h100=1.676 | 200s
+          ESN s 3 | test_mse=0.5139 | h100=1.244 | 200s
+          ESN s 4 | test_mse=0.4981 | h100=1.634 | 201s
+          ESN s 5 | test_mse=0.5477 | h100=1.926 | 202s
+          ESN s 6 | test_mse=0.5246 | h100=1.397 | 205s
+          ESN s 7 | test_mse=0.5107 | h100=3.668 | 203s
+          ESN s 8 | test_mse=0.5047 | h100=0.995 | 202s
+          ESN s 9 | test_mse=0.5269 | h100=1.931 | 202s
+          ESN s10 | test_mse=0.5254 | h100=1.383 | 202s
+
+--- PatchTST ---
+     PatchTST s 1 | test_mse=0.0422 | h100=0.980 | 4s
+     PatchTST s 2 | test_mse=0.0379 | h100=0.976 | 4s
+     PatchTST s 3 | test_mse=0.0331 | h100=0.976 | 4s
+     PatchTST s 4 | test_mse=0.0387 | h100=0.980 | 4s
+     PatchTST s 5 | test_mse=0.0423 | h100=0.977 | 4s
+     PatchTST s 6 | test_mse=0.0374 | h100=0.980 | 4s
+     PatchTST s 7 | test_mse=0.0424 | h100=0.982 | 4s
+     PatchTST s 8 | test_mse=0.0403 | h100=0.981 | 4s
+     PatchTST s 9 | test_mse=0.0376 | h100=0.980 | 4s
+     PatchTST s10 | test_mse=0.0359 | h100=0.983 | 4s
+
+--- Informer ---
+     Informer s 1 | test_mse=0.1462 | h100=1.002 | 14s
+     Informer s 2 | test_mse=0.1545 | h100=0.993 | 13s
+     Informer s 3 | test_mse=0.1332 | h100=0.998 | 13s
+     Informer s 4 | test_mse=0.1850 | h100=1.008 | 13s
+     Informer s 5 | test_mse=0.1903 | h100=1.001 | 13s
+     Informer s 6 | test_mse=0.1516 | h100=1.000 | 13s
+     Informer s 7 | test_mse=0.1587 | h100=0.999 | 13s
+     Informer s 8 | test_mse=0.1625 | h100=1.009 | 13s
+     Informer s 9 | test_mse=0.1820 | h100=1.010 | 13s
+     Informer s10 | test_mse=0.1867 | h100=0.988 | 13s
+
+--- Autoformer ---
+   Autoformer s 1 | test_mse=0.1013 | h100=0.993 | 19s
+   Autoformer s 2 | test_mse=0.1506 | h100=1.010 | 18s
+   Autoformer s 3 | test_mse=0.1047 | h100=0.979 | 19s
+   Autoformer s 4 | test_mse=0.1425 | h100=0.986 | 19s
+   Autoformer s 5 | test_mse=0.1267 | h100=0.990 | 19s
+   Autoformer s 6 | test_mse=0.2166 | h100=1.019 | 19s
+   Autoformer s 7 | test_mse=0.1483 | h100=1.004 | 19s
+   Autoformer s 8 | test_mse=0.2264 | h100=0.994 | 18s
+   Autoformer s 9 | test_mse=0.2739 | h100=0.994 | 18s
+   Autoformer s10 | test_mse=0.1369 | h100=0.985 | 18s
+
+wrote /kaggle/working/phase28/phase28_per_seed.csv
+
+======================================================================
+Spearman(test_mse, h100) per model  — AURA ref = -0.32 (from Phase 27)
+======================================================================
+      model |   n |     rho | mean(test_mse) |  mean(h100)
+        GRU |  10 |  -0.370 |         0.0381 |       1.522
+        RNN |  10 |  +0.115 |         0.0530 |       1.572
+        ESN |  10 |  +0.455 |         0.5207 |       1.864
+   PatchTST |  10 |  +0.285 |         0.0388 |       0.980
+   Informer |  10 |  +0.176 |         0.1651 |       1.001
+ Autoformer |  10 |  +0.661 |         0.1628 |       0.995
+
+wrote /kaggle/working/phase28/phase28_summary.csv
+
+======================================================================
+Decoupling verdict
+======================================================================
+  AURA Phase 26 data missing — cannot compare
+
+TOTAL : 3032s
