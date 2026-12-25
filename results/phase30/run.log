@@ -1,0 +1,102 @@
+=== Phase 30 — Mackey-Glass replication ===
+  task = mackey_glass
+  AURA seeds     = 15
+  GRU seeds      = 20
+  PatchTST seeds = 10
+
+--- AURA v2 ---
+       AURA s 1 | test_mse=0.0010 | h100=0.520 | 129s
+       AURA s 2 | test_mse=0.0009 | h100=0.405 | 126s
+       AURA s 3 | test_mse=0.0011 | h100=0.654 | 126s
+       AURA s 4 | test_mse=0.0012 | h100=0.336 | 126s
+       AURA s 5 | test_mse=0.0011 | h100=0.550 | 125s
+       AURA s 6 | test_mse=0.0010 | h100=0.440 | 126s
+       AURA s 7 | test_mse=0.0011 | h100=0.272 | 126s
+       AURA s 8 | test_mse=0.0010 | h100=0.558 | 126s
+       AURA s 9 | test_mse=0.0011 | h100=0.296 | 126s
+       AURA s10 | test_mse=0.0011 | h100=0.437 | 126s
+       AURA s11 | test_mse=0.0012 | h100=0.233 | 126s
+       AURA s12 | test_mse=0.0010 | h100=0.377 | 127s
+       AURA s13 | test_mse=0.0010 | h100=0.546 | 128s
+       AURA s14 | test_mse=0.0012 | h100=0.656 | 127s
+       AURA s15 | test_mse=0.0009 | h100=0.370 | 127s
+
+--- GRU ---
+        GRU s 1 | test_mse=0.0008 | h100=0.846 | 9s
+        GRU s 2 | test_mse=0.0008 | h100=0.975 | 5s
+        GRU s 3 | test_mse=0.0008 | h100=0.742 | 5s
+        GRU s 4 | test_mse=0.0008 | h100=0.916 | 5s
+        GRU s 5 | test_mse=0.0008 | h100=0.838 | 5s
+        GRU s 6 | test_mse=0.0008 | h100=0.753 | 5s
+        GRU s 7 | test_mse=0.0009 | h100=0.801 | 5s
+        GRU s 8 | test_mse=0.0009 | h100=0.988 | 5s
+        GRU s 9 | test_mse=0.0008 | h100=0.840 | 5s
+        GRU s10 | test_mse=0.0009 | h100=0.942 | 5s
+        GRU s11 | test_mse=0.0008 | h100=0.829 | 5s
+        GRU s12 | test_mse=0.0009 | h100=0.941 | 5s
+        GRU s13 | test_mse=0.0008 | h100=0.830 | 5s
+        GRU s14 | test_mse=0.0008 | h100=0.924 | 5s
+        GRU s15 | test_mse=0.0009 | h100=0.747 | 5s
+        GRU s16 | test_mse=0.0008 | h100=0.631 | 5s
+        GRU s17 | test_mse=0.0009 | h100=0.731 | 5s
+        GRU s18 | test_mse=0.0008 | h100=0.721 | 5s
+        GRU s19 | test_mse=0.0009 | h100=1.049 | 5s
+        GRU s20 | test_mse=0.0009 | h100=0.858 | 5s
+
+--- PatchTST (anchor) ---
+   PatchTST s 1 | test_mse=0.0246 | h100=0.771 | 4s
+   PatchTST s 2 | test_mse=0.0148 | h100=0.767 | 3s
+   PatchTST s 3 | test_mse=0.0195 | h100=0.783 | 3s
+   PatchTST s 4 | test_mse=0.0172 | h100=0.766 | 3s
+   PatchTST s 5 | test_mse=0.0191 | h100=0.764 | 3s
+   PatchTST s 6 | test_mse=0.0233 | h100=0.774 | 3s
+   PatchTST s 7 | test_mse=0.0336 | h100=0.740 | 3s
+   PatchTST s 8 | test_mse=0.0172 | h100=0.752 | 3s
+   PatchTST s 9 | test_mse=0.0233 | h100=0.754 | 3s
+   PatchTST s10 | test_mse=0.0258 | h100=0.759 | 3s
+
+wrote /kaggle/working/phase30/phase30_per_seed.csv
+
+======================================================================
+h100 DISTRIBUTION — AURA vs GRU on Mackey-Glass
+======================================================================
+    stat |       AURA |        GRU
+       n |     15.000 |     20.000
+     min |      0.233 |      0.631
+     p10 |      0.281 |      0.730
+     p25 |      0.353 |      0.752
+     med |      0.437 |      0.839
+     p75 |      0.548 |      0.928
+     p90 |      0.616 |      0.976
+     max |      0.656 |      1.049
+    mean |      0.443 |      0.845
+     std |      0.133 |      0.106
+      cv |      0.301 |      0.126
+    skew |      0.114 |      0.004
+    kurt |     -1.073 |     -0.620
+
+PatchTST reference: mean h100 = 0.763 (n=10)
+P(h100 < PatchTST_mean): AURA=1.00  GRU=0.30
+
+--- statistical tests ---
+MW one-sided (AURA<GRU full)      : U=2.0 p=0.0000
+MW one-sided bot-5 (AURA<GRU tail): U=0.0 p=0.0045
+  AURA bot-5 mean = 0.301 vs GRU bot-5 mean = 0.714
+Levene (variance equality)        : W=1.307
+KS 2-sample                       : D=0.950 p=0.0000
+
+--- P(min of K seeds < PatchTST) ---
+  K= 1 | AURA=1.00  GRU=0.30
+  K= 3 | AURA=1.00  GRU=0.66
+  K= 5 | AURA=1.00  GRU=0.83
+  K=10 | AURA=1.00  GRU=0.97
+
+wrote /kaggle/working/phase30/phase30_summary.csv
+
+======================================================================
+REPLICATION VERDICT (AURA left-heavy h100 on Mackey-Glass)
+======================================================================
+  REPLICATED : AURA bot-5 < GRU bot-5 (p<0.05) AND AURA std > GRU std.
+               Left-heavy h100 is an architectural property, not dataset.
+
+TOTAL : 2042s
