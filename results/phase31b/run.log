@@ -1,0 +1,30 @@
+=== Phase 31b — estimator validation on mackey_glass ===
+  seeds=5
+  reference  : lyapunov_v2 (paper's hidden-state Benettin, AURA-only)
+  candidate  : benettin_generic (Phase 31 input-perturbation)
+  seed  1 | lam_v2=+0.0143 | lam_gen=-0.0883 | h100=0.668 | 214s
+  seed  2 | lam_v2=+0.0177 | lam_gen=-0.0076 | h100=0.464 | 208s
+  seed  3 | lam_v2=+0.0174 | lam_gen=-0.0236 | h100=0.457 | 208s
+  seed  4 | lam_v2=+0.0157 | lam_gen=-0.0648 | h100=0.382 | 207s
+  seed  5 | lam_v2=+0.0242 | lam_gen=-0.0558 | h100=0.593 | 206s
+
+wrote results\phase31b\phase31b_per_seed.csv
+
+======================================================================
+Estimator agreement analysis
+======================================================================
+  lam_v2  mean=+0.0179 std=0.0038 min=+0.0143 max=+0.0242
+  lam_gen mean=-0.0480 std=0.0324 min=-0.0883 max=-0.0076
+  diff    mean=+0.0659 std=0.0317 min=+0.0253 max=+0.1026
+
+  Spearman(lam_v2, lam_gen) = +0.700
+
+======================================================================
+VERDICT
+======================================================================
+  ESTIMATORS DISAGREE ON SIGN : the generic Benettin measures a
+                                different quantity than lambda_max.
+                                Phase 31 result CANNOT be used as a
+                                mechanism test; replace the estimator.
+
+TOTAL : 1042s
